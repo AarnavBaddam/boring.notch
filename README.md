@@ -70,7 +70,7 @@ The first start shows you around. What you don't turn on doesn't ask for anythin
 | Calendar | Your calendars |
 | The other monitor | A monitor that takes brightness commands over its cable |
 | Dock previews, ⌥ Tab | Accessibility, and Screen Recording if you want pictures |
-| Staying awake with the lid closed | Your password, once |
+| Staying awake | Nothing, with the lid closed neither. Give the Mac some air then. |
 
 ## What leaves your Mac
 
