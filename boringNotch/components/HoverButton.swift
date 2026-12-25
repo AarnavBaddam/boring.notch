@@ -32,13 +32,16 @@ struct HoverButton: View {
                             Image(systemName: icon)
                                 .foregroundColor(iconColor)
                                 .contentTransition(contentTransition)
+                                .scaleEffect(isHovering ? 1.1 : 1)
                                 .font(scale == .large ? .largeTitle : .body)
                         }
                 }
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(.pressable(0.82))
+        .animation(Motion.quick, value: icon)
+        .animation(Motion.quick, value: iconColor)
         .onHover { hovering in
-            withAnimation(.smooth(duration: 0.3)) {
+            withAnimation(Motion.hover) {
                 isHovering = hovering
             }
         }

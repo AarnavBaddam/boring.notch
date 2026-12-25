@@ -9,110 +9,97 @@ import AVFoundation
 import Defaults
 import SwiftUI
 
+/// The mirror: the camera's picture, or what keeps it from showing.
 struct CameraPreviewView: View {
-    @EnvironmentObject var vm: BoringViewModel
-    @ObservedObject var webcamManager: WebcamManager
-    
-    // Track if authorization request is in progress to avoid multiple requests
-    @State private var isRequestingAuthorization: Bool = false
+    @EnvironmentObject private var vm: BoringViewModel
+    @ObservedObject private var camera = WebcamManager.shared
+    @Default(.mirrorShape) private var mirrorShape
+    @Default(.cornerRadiusScaling) private var cornerRadiusScaling
+
+    private var shape: RoundedRectangle {
+        let radii = MusicPlayerImageSizes.cornerRadiusInset
+        return RoundedRectangle(cornerRadius: mirrorShape == .circle ? 100 : cornerRadiusScaling ? radii.opened : radii.closed)
+    }
+
+    private var message: (symbol: String, text: String, help: String) {
+        switch camera.status {
+        case .off, .starting, .on: ("web.camera", "Mirror", "Close the mirror")
+        case .blocked: ("exclamationmark.triangle", "Allow the camera", "Open System Settings")
+        case .missing: ("web.camera", "No camera found", "Look again")
+        case .failed: ("arrow.clockwise", "Try again", "Try again")
+        }
+    }
 
     var body: some View {
-        GeometryReader { geometry in
+        Button(action: act) {
             ZStack {
-                if let previewLayer = webcamManager.previewLayer {
-                    CameraPreviewLayerView(previewLayer: previewLayer)
-                        .scaleEffect(x: -1, y: 1)
-                        .clipShape(RoundedRectangle(cornerRadius: Defaults[.mirrorShape] == .rectangle ? !Defaults[.cornerRadiusScaling] ? MusicPlayerImageSizes.cornerRadiusInset.closed : MusicPlayerImageSizes.cornerRadiusInset.opened : 100))
-                        .frame(width: geometry.size.width, height: geometry.size.width)
-                        .opacity(webcamManager.isSessionRunning ? 1 : 0)
-                }
-
-                if !webcamManager.isSessionRunning {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: Defaults[.mirrorShape] == .rectangle ? !Defaults[.cornerRadiusScaling] ? MusicPlayerImageSizes.cornerRadiusInset.closed : 12 : 100)
-                            .fill(Color(red: 20/255, green: 20/255, blue: 20/255))
-                            .strokeBorder(.white.opacity(0.04), lineWidth: 1)
-                            .frame(width: geometry.size.width, height: geometry.size.width)
-                        VStack(spacing: 8) {
-                            Image(systemName: webcamManager.authorizationStatus == .denied ? "exclamationmark.triangle" : "web.camera")
-                                .foregroundStyle(.gray)
-                                .font(.system(size: geometry.size.width/3.5))
-                            Text(webcamManager.authorizationStatus == .denied ? "Access Denied" : "Mirror")
-                                .font(.caption2)
-                                .foregroundColor(.gray)
-                        }
+                shape
+                    .fill(Color(white: 0.08))
+                    .strokeBorder(.white.opacity(0.04), lineWidth: 1)
+                if let layer = camera.previewLayer {
+                    CameraPicture(picture: layer)
+                        .scaleEffect(x: -1)
+                        .clipShape(shape)
+                        .transition(.opacity)
+                } else {
+                    VStack(spacing: 8) {
+                        Image(systemName: message.symbol).font(.system(size: 34)).frame(height: 38)
+                        Text(message.text).font(.caption2).multilineTextAlignment(.center).lineLimit(2)
                     }
+                    .foregroundStyle(.gray)
+                    .padding(8)
+                    .id(message.text)
+                    .transition(.opacity)
                 }
             }
-            .onTapGesture {
-                handleCameraTap()
-            }
-            .onDisappear {
-                webcamManager.stopSession()
-            }
+            .aspectRatio(1, contentMode: .fit)
+            .contentShape(shape)
         }
-        .aspectRatio(1, contentMode: .fit)
+        .buttonStyle(.pressable(0.97))
+        .animation(Motion.value, value: camera.status)
+        .help(message.help)
+        .accessibilityLabel(message.text)
     }
-    
-    private func handleCameraTap() {
-        if isRequestingAuthorization {
-            return // Prevent multiple authorization requests
-        }
-        
-        switch webcamManager.authorizationStatus {
-        case .authorized:
-            if webcamManager.isSessionRunning {
-                webcamManager.stopSession()
-            } else if webcamManager.cameraAvailable {
-                webcamManager.startSession()
-            }
-        case .denied, .restricted:
-            DispatchQueue.main.async {
-                let alert = NSAlert()
-                alert.messageText = "Camera Access Required"
-                alert.informativeText = "Please allow camera access in System Settings to use the mirror feature."
-                alert.addButton(withTitle: "Open System Settings")
-                alert.addButton(withTitle: "Cancel")
 
-                if alert.runModal() == .alertFirstButtonReturn {
-                    if let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
-                        NSWorkspace.shared.open(settingsURL)
-                    }
-                }
-            }
-        case .notDetermined:
-            isRequestingAuthorization = true
-            webcamManager.checkAndRequestVideoAuthorization()
-            // Reset the request flag after a reasonable delay
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                isRequestingAuthorization = false
-            }
-        @unknown default:
-            break
+    private func act() {
+        switch camera.status {
+        case .blocked:
+            guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") else { return }
+            NSWorkspace.shared.open(url)
+        case .missing, .failed: camera.start()
+        case .off, .starting, .on: vm.toggleCameraPreview()
         }
     }
 }
 
-struct CameraPreviewLayerView: NSViewRepresentable {
-    let previewLayer: AVCaptureVideoPreviewLayer
+private struct CameraPicture: NSViewRepresentable {
+    let picture: CALayer
 
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView(frame: .zero)
-        previewLayer.frame = view.bounds
-        previewLayer.videoGravity = .resizeAspectFill
-        view.layer = previewLayer
-        view.wantsLayer = true
-        return view
-    }
+    func makeNSView(context: Context) -> PictureView { PictureView() }
+    func updateNSView(_ view: PictureView, context: Context) { view.picture = picture }
 
-    func updateNSView(_ nsView: NSView, context: Context) {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        previewLayer.frame = nsView.bounds
-        CATransaction.commit()
+    final class PictureView: NSView {
+        var picture: CALayer? {
+            didSet {
+                guard picture !== oldValue else { return }
+                oldValue?.removeFromSuperlayer()
+                wantsLayer = true
+                if let picture { layer?.addSublayer(picture) }
+                needsLayout = true
+            }
+        }
+
+        override func layout() {
+            super.layout()
+            // It follows the notch at once, without an animation of its own.
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            picture?.frame = bounds
+            CATransaction.commit()
+        }
     }
 }
 
 #Preview {
-    CameraPreviewView(webcamManager: .shared)
+    CameraPreviewView().environmentObject(BoringViewModel())
 }

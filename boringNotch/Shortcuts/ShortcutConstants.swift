@@ -14,5 +14,8 @@ extension KeyboardShortcuts.Name {
     static let decreaseBacklight = Self("decreaseBacklight", default: .init(.f1, modifiers: [.command]))
     static let increaseBacklight = Self("increaseBacklight", default: .init(.f2, modifiers: [.command]))
     static let toggleSneakPeek = Self("toggleSneakPeek", default: .init(.h, modifiers: [.command, .shift]))
+    static let switchWindows = Self("switchWindows", default: .init(.tab, modifiers: [.option]))
+    static let switchWindowsBackwards = Self("switchWindowsBackwards", default: .init(.tab, modifiers: [.option, .shift]))
+    static let cancelWindowSwitch = Self("cancelWindowSwitch", default: .init(.escape, modifiers: [.option]))
     static let toggleNotchOpen = Self("toggleNotchOpen", default: .init(.i, modifiers: [.command, .shift]))
 }

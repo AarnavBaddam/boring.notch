@@ -71,6 +71,7 @@ struct MarqueeText: View {
                 )
                 .background(backgroundColor)
                 .modifier(MeasureSizeModifier())
+                .transition(Motion.isReduced ? .opacity : .asymmetric(insertion: .offset(y: 10), removal: .offset(y: -10)).combined(with: .opacity))
                 .onPreferenceChange(SizePreferenceKey.self) { size in
                     self.textSize = CGSize(width: size.width / 2, height: NSFont.preferredFont(forTextStyle: nsFont).pointSize)
                     self.animate = false
@@ -84,6 +85,7 @@ struct MarqueeText: View {
                     }
                 }
             }
+            .animation(Motion.tab, value: text)
             .frame(width: frameWidth, alignment: .leading)
             .clipped()
         }

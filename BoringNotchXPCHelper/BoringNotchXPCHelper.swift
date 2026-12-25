@@ -140,6 +140,108 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         reply(false)
     }
 
+    // MARK: - External Display Brightness
+
+    @objc func externalDisplayBrightness(_ displayID: UInt32, with reply: @escaping (NSNumber?) -> Void) {
+        ExternalDisplayBrightness.shared.read(displayID) { reply($0.map { NSNumber(value: $0) }) }
+    }
+
+    @objc func setExternalDisplayBrightness(_ value: Float, displayID: UInt32, with reply: @escaping (Bool) -> Void) {
+        ExternalDisplayBrightness.shared.write(value, to: displayID, reply: reply)
+    }
+
+    // MARK: - Dictation
+
+    @objc func dictation(hidingCircle: Bool, with reply: @escaping (Data?) -> Void) {
+        OpenWhisprLink.shared.state { state in
+            guard let state else {
+                OpenWhisprCircle.shared.setHidden(false)
+                return reply(nil)
+            }
+            OpenWhisprPage.shared.update(hidden: hidingCircle) { linked in
+                if let linked {
+                    // Invisible already, so its window can stay where OpenWhispr puts it.
+                    OpenWhisprCircle.shared.setHidden(false)
+                    let dictation = HelperDictation(state: state, transcript: linked.page.words, label: linked.page.label,
+                                                    messages: linked.page.messages, level: linked.level, isLinked: true)
+                    return reply(try? JSONEncoder().encode(dictation))
+                }
+                OpenWhisprCircle.shared.update(isDictating: state != "idle", hidden: hidingCircle) { transcript in
+                    reply(try? JSONEncoder().encode(HelperDictation(state: state, transcript: transcript)))
+                }
+            }
+        }
+    }
+
+    @objc func performDictationAction(_ action: String, message: Int, button: Int) {
+        switch action {
+        case "start", "stop", "cancel": OpenWhisprLink.shared.send(action)
+        case "collapse":
+            OpenWhisprPage.shared.perform(action, message: message, button: button) { OpenWhisprCircle.shared.collapseTranscript() }
+        default: OpenWhisprPage.shared.perform(action, message: message, button: button)
+        }
+    }
+
+    @objc func showDictationCircle(with reply: @escaping () -> Void) {
+        OpenWhisprPage.shared.show { OpenWhisprCircle.shared.setHidden(false, done: reply) }
+    }
+
+    // MARK: - Claude Code
+
+    @objc func claudeRequests(after version: Int, with reply: @escaping (Data?) -> Void) {
+        ClaudeRequests.shared.changes(after: version) { reply(try? JSONEncoder().encode($0)) }
+    }
+
+    @objc func answerClaudeRequest(_ id: String, with answer: Data, reply: @escaping (Bool) -> Void) {
+        guard let answer = try? JSONDecoder().decode(HelperClaudeAnswer.self, from: answer) else { return reply(false) }
+        ClaudeRequests.shared.answer(id, answer, reply: reply)
+    }
+
+    @objc func stopClaudeRequests() {
+        ClaudeRequests.shared.stop()
+    }
+
+    @objc func claudeFolders(with reply: @escaping (Data?) -> Void) {
+        reply(try? JSONEncoder().encode(ClaudeSettings.folders))
+    }
+
+    @objc func connectClaude(_ folder: String, isOn: Bool, with reply: @escaping (String?) -> Void) {
+        reply(ClaudeSettings.connect(folder, isOn: isOn))
+    }
+
+    @objc func claudeSessions(withActivity: Bool, with reply: @escaping (Data?) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async { reply(try? JSONEncoder().encode(ClaudeSessions.list(withActivity: withActivity))) }
+    }
+
+    @objc func openClaudeSession(_ id: String, with reply: @escaping (String?) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async { reply(ClaudeSessions.open(id)) }
+    }
+
+    // MARK: - Spotify
+    
+    @objc func spotifyPlaylists(with reply: @escaping (Data?) -> Void) {
+        reply(SpotifyAppLibrary.playlists().flatMap { try? JSONEncoder().encode($0) })
+    }
+    
+    // MARK: - Windows of other apps
+
+    @objc func appWindows(_ pids: [NSNumber], with reply: @escaping (Data?) -> Void) {
+        guard AXIsProcessTrusted() else { return reply(nil) }
+        reply(try? JSONEncoder().encode(WindowAccess.windows(of: pids.map(\.int32Value))))
+    }
+
+    @objc func performWindowAction(_ action: String, windowID: UInt32, pid: Int32, with reply: @escaping (Bool) -> Void) {
+        reply(WindowAccess.perform(action, windowID: windowID, pid: pid))
+    }
+
+    @objc func dockItem(atX x: Double, y: Double, with reply: @escaping (Data?) -> Void) {
+        reply(WindowAccess.dockItem(at: CGPoint(x: x, y: y)).flatMap { try? JSONEncoder().encode($0) })
+    }
+
+    @objc func appSwitcherSelection(with reply: @escaping (Data?) -> Void) {
+        reply(WindowAccess.appSwitcherSelection().flatMap { try? JSONEncoder().encode($0) })
+    }
+
     // MARK: - Private helpers for DisplayServices / IOKit access
     private func displayServicesGetBrightness(displayID: CGDirectDisplayID, out: inout Float) -> Bool {
         guard let sym = dlsym(DisplayServicesHandle.handle, "DisplayServicesGetBrightness") else { return false }

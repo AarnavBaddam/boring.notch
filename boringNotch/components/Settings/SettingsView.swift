@@ -14,8 +14,14 @@ import Sparkle
 import SwiftUI
 import SwiftUIIntrospect
 
+@MainActor
+final class SettingsNavigation: ObservableObject {
+    static let shared = SettingsNavigation()
+    @Published var page = "General"
+}
+
 struct SettingsView: View {
-    @State private var selectedTab = "General"
+    @ObservedObject private var navigation = SettingsNavigation.shared
     @State private var accentColorUpdateTrigger = UUID()
 
     let updaterController: SPUStandardUpdaterController?
@@ -26,7 +32,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $selectedTab) {
+            List(selection: $navigation.page) {
                 NavigationLink(value: "General") {
                     Label("General", systemImage: "gear")
                 }
@@ -36,11 +42,33 @@ struct SettingsView: View {
                 NavigationLink(value: "Media") {
                     Label("Media", systemImage: "play.laptopcomputer")
                 }
+                NavigationLink(value: "Spotify") {
+                    Label("Spotify", systemImage: "music.note.list")
+                }
+                NavigationLink(value: "Windows") {
+                    Label("Windows", systemImage: "macwindow.on.rectangle")
+                }
+                NavigationLink(value: "Dictation") {
+                    Label("Dictation", systemImage: "waveform")
+                }
+                NavigationLink(value: "Claude Code") {
+                    Label {
+                        Text("Claude Code")
+                    } icon: {
+                        AgentStar()
+                    }
+                }
                 NavigationLink(value: "Calendar") {
                     Label("Calendar", systemImage: "calendar")
                 }
                 NavigationLink(value: "HUD") {
                     Label("HUDs", systemImage: "dial.medium.fill")
+                }
+                NavigationLink(value: "Display") {
+                    Label("Display", systemImage: "display")
+                }
+                NavigationLink(value: "Amphetamine") {
+                    Label("Amphetamine", systemImage: "pill")
                 }
                 NavigationLink(value: "Battery") {
                     Label("Battery", systemImage: "battery.100.bolt")
@@ -70,17 +98,29 @@ struct SettingsView: View {
             .navigationSplitViewColumnWidth(200)
         } detail: {
             Group {
-                switch selectedTab {
+                switch navigation.page {
                 case "General":
                     GeneralSettings()
                 case "Appearance":
                     Appearance()
                 case "Media":
                     Media()
+                case "Spotify":
+                    SpotifySettings()
+                case "Windows":
+                    WindowsSettings()
+                case "Dictation":
+                    DictationSettings()
+                case "Claude Code":
+                    AgentSettings()
                 case "Calendar":
                     CalendarSettings()
                 case "HUD":
                     HUD()
+                case "Display":
+                    DisplaySettings()
+                case "Amphetamine":
+                    AwakeSettings()
                 case "Battery":
                     Charge()
                 case "Shelf":
@@ -468,37 +508,16 @@ struct HUD: View {
     @Default(.enableGradient) var enableGradient
     @Default(.optionKeyAction) var optionKeyAction
     @ObservedObject var coordinator = BoringViewCoordinator.shared
-    @State private var accessibilityAuthorized = false
+    @ObservedObject private var accessibility = AccessibilityStatus.shared
+    @Default(.hudReplacement) private var hudReplacement
     var body: some View {
         Form {
             Section {
                 Defaults.Toggle(key: .hudReplacement) {
                    Text("Replace system HUD")
                 }
-                .disabled(!accessibilityAuthorized)
-                .help("Enable Accessibility in System Settings → Privacy & Security → Accessibility")
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                    Task { @MainActor in
-                        let helper = await XPCHelperClient.shared.isAccessibilityAuthorized()
-                            accessibilityAuthorized = helper
-                        }
-                    }
-
-                if !accessibilityAuthorized {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Accessibility access is required to replace the system HUD.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-
-                        HStack(spacing: 12) {
-                            Button("Request Accessibility") {
-                                // Use unsandboxed XPC helper if available so the system prompt is shown
-                                XPCHelperClient.shared.requestAccessibilityAuthorization()
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-                    }
-                    .padding(.top, 6)
+                if hudReplacement || !accessibility.isGranted {
+                    AccessibilityRow(purpose: "Needed to replace the system HUD.")
                 }
                 Picker("Option key behaviour", selection: $optionKeyAction) {
                     ForEach(OptionKeyAction.allCases) { opt in
@@ -544,14 +563,6 @@ struct HUD: View {
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("HUDs")
-        .task {
-            accessibilityAuthorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .accessibilityAuthorizationChanged)) { notification in
-            if let granted = notification.userInfo?["granted"] as? Bool {
-                accessibilityAuthorized = granted
-            }
-        }
     }
 }
 
@@ -671,114 +682,6 @@ struct Media: View {
     }
 }
 
-struct CalendarSettings: View {
-    @ObservedObject private var calendarManager = CalendarManager.shared
-    @Default(.showCalendar) var showCalendar: Bool
-    @Default(.hideCompletedReminders) var hideCompletedReminders
-    @Default(.hideAllDayEvents) var hideAllDayEvents
-    @Default(.autoScrollToNextEvent) var autoScrollToNextEvent
-
-    var body: some View {
-        Form {
-            Defaults.Toggle(key: .showCalendar) {
-                Text("Show calendar")
-            }
-            Defaults.Toggle(key: .hideCompletedReminders) {
-                Text("Hide completed reminders")
-            }
-            Defaults.Toggle(key: .hideAllDayEvents) {
-                Text("Hide all-day events")
-            }
-            Defaults.Toggle(key: .autoScrollToNextEvent) {
-                Text("Auto-scroll to next event")
-            }
-            Defaults.Toggle(key: .showFullEventTitles) {
-                Text("Always show full event titles")
-            }
-            Section(header: Text("Calendars")) {
-                if calendarManager.calendarAuthorizationStatus != .fullAccess {
-                    Text("Calendar access is denied. Please enable it in System Settings.")
-                        .foregroundColor(.red)
-                        .multilineTextAlignment(.center)
-                        .padding()
-                    Button("Open Calendar Settings") {
-                        if let settingsURL = URL(
-                            string:
-                                "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
-                        ) {
-                            NSWorkspace.shared.open(settingsURL)
-                        }
-                    }
-                } else {
-                    List {
-                        ForEach(calendarManager.eventCalendars, id: \.id) { calendar in
-                            Toggle(
-                                isOn: Binding(
-                                    get: { calendarManager.getCalendarSelected(calendar) },
-                                    set: { isSelected in
-                                        Task {
-                                            await calendarManager.setCalendarSelected(
-                                                calendar, isSelected: isSelected)
-                                        }
-                                    }
-                                )
-                            ) {
-                                Text(calendar.title)
-                            }
-                            .accentColor(lighterColor(from: calendar.color))
-                            .disabled(!showCalendar)
-                        }
-                    }
-                }
-            }
-            Section(header: Text("Reminders")) {
-                if calendarManager.reminderAuthorizationStatus != .fullAccess {
-                    Text("Reminder access is denied. Please enable it in System Settings.")
-                        .foregroundColor(.red)
-                        .multilineTextAlignment(.center)
-                        .padding()
-                    Button("Open Reminder Settings") {
-                        if let settingsURL = URL(
-                            string:
-                                "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders"
-                        ) {
-                            NSWorkspace.shared.open(settingsURL)
-                        }
-                    }
-                } else {
-                    List {
-                        ForEach(calendarManager.reminderLists, id: \.id) { calendar in
-                            Toggle(
-                                isOn: Binding(
-                                    get: { calendarManager.getCalendarSelected(calendar) },
-                                    set: { isSelected in
-                                        Task {
-                                            await calendarManager.setCalendarSelected(
-                                                calendar, isSelected: isSelected)
-                                        }
-                                    }
-                                )
-                            ) {
-                                Text(calendar.title)
-                            }
-                            .accentColor(lighterColor(from: calendar.color))
-                            .disabled(!showCalendar)
-                        }
-                    }
-                }
-            }
-        }
-        .accentColor(.effectiveAccent)
-        .navigationTitle("Calendar")
-        .onAppear {
-            Task {
-                await calendarManager.checkCalendarAuthorization()
-                await calendarManager.checkReminderAuthorization()
-            }
-        }
-    }
-}
-
 func lighterColor(from nsColor: NSColor, amount: CGFloat = 0.14) -> Color {
     let srgb = nsColor.usingColorSpace(.sRGB) ?? nsColor
     var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat) = (0,0,0,0)
@@ -881,6 +784,43 @@ struct About: View {
             CheckForUpdatesView(updater: updaterController.updater)
         }
         .navigationTitle("About")
+    }
+}
+
+struct DisplaySettings: View {
+    @ObservedObject private var manager = ExternalDisplayManager.shared
+
+    var body: some View {
+        Form {
+            Section {
+                Defaults.Toggle(key: .showDisplayTab) {
+                    Text("Show Display tab")
+                }
+                Defaults.Toggle(key: .showHomeBrightnessSlider) {
+                    Text("Show brightness slider on Home")
+                }
+            } header: {
+                Text("External display brightness")
+            } footer: {
+                Text("These appear while a display that supports brightness control is connected.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            Section {
+                if manager.displays.isEmpty {
+                    Text("No supported display connected. Some monitors need DDC/CI turned on in their own menu.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(manager.displays) { display in
+                    LabeledContent(display.name, value: "\(Int((display.brightness * 100).rounded()))%")
+                }
+            } header: {
+                Text("Connected displays")
+            }
+        }
+        .accentColor(.effectiveAccent)
+        .navigationTitle("Display")
+        .onAppear { manager.refresh() }
     }
 }
 
@@ -1598,7 +1538,7 @@ struct Advanced: View {
                     Text("Show notch on lock screen")
                 }
                 Defaults.Toggle(key: .hideFromScreenRecording) {
-                    Text("Hide from screen recording")
+                    Text("Hide from screenshots and screen recordings")
                 }
             } header: {
                 Text("Window Behavior")

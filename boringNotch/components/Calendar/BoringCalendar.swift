@@ -44,7 +44,7 @@ struct WheelPicker: View {
                         dateButton(date: date, isSelected: isSelected, id: index) {
                             selectedDate = date
                             byClick = true
-                            withAnimation {
+                            withAnimation(Motion.tab) {
                                 scrollPosition = index
                             }
                             if Defaults[.enableHaptics] {
@@ -77,7 +77,7 @@ struct WheelPicker: View {
             let targetIndex = indexForDate(newValue)
             if scrollPosition != targetIndex {
                 byClick = true
-                withAnimation {
+                withAnimation(Motion.tab) {
                     scrollPosition = targetIndex
                 }
             }
@@ -97,8 +97,9 @@ struct WheelPicker: View {
             .padding(.horizontal, 4)
             .background(isSelected ? Color.effectiveAccentBackground : Color.clear)
             .cornerRadius(8)
+            .animation(Motion.quick, value: isSelected)
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(.pressable)
         .id(id)
     }
 
@@ -196,6 +197,8 @@ struct CalendarView: View {
                         .fontWeight(.light)
                         .foregroundColor(Color(white: 0.65))
                 }
+                .contentTransition(.numericText())
+                .animation(Motion.tab, value: Calendar.current.component(.month, from: selectedDate))
 
                 ZStack(alignment: .top) {
                     WheelPicker(selectedDate: $selectedDate, config: Config())
@@ -217,12 +220,13 @@ struct CalendarView: View {
                 events: calendarManager.events
             )
             if filteredEvents.isEmpty {
-                EmptyEventsView(selectedDate: selectedDate)
+                EmptyEventsView(selectedDate: selectedDate).transition(.blurReplace)
                 Spacer(minLength: 0)
             } else {
-                EventListView(events: calendarManager.events)
+                EventListView(events: calendarManager.events).transition(.blurReplace)
             }
         }
+        .animation(Motion.tab, value: calendarManager.events.isEmpty)
         .listRowBackground(Color.clear)
         .frame(height: 120)
         .onChange(of: selectedDate) {
@@ -321,7 +325,7 @@ struct EventListView: View {
                     }
                     .id(event.id)
                     .padding(.leading, -5)
-                    .buttonStyle(PlainButtonStyle())
+                    .buttonStyle(.pressable(0.97))
                     .listRowSeparator(.automatic)
                     .listRowSeparatorTint(.gray.opacity(0.2))
                     .listRowBackground(Color.clear)
@@ -460,14 +464,16 @@ struct ReminderToggle: View {
                     Circle()
                         .fill(color)
                         .frame(width: 8, height: 8)
+                        .transition(.scale)
                 }
                 Circle()
                     .fill(Color.black.opacity(0.001))
                     .frame(width: 14, height: 14)
             }
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(.pressable(0.97))
         .padding(0)
+        .animation(Motion.release, value: isOn)
         .accessibilityLabel(isOn ? "Mark as incomplete" : "Mark as complete")
     }
 }

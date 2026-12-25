@@ -22,7 +22,8 @@ struct DynamicNotchApp: App {
 
     init() {
         updaterController = SPUStandardUpdaterController(
-            startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+            // Local builds have no update feed: an official update would replace them.
+            startingUpdater: Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil, updaterDelegate: nil, userDriverDelegate: nil)
 
         // Initialize the settings window controller with the updater controller
         SettingsWindowController.shared.setUpdaterController(updaterController)
@@ -63,6 +64,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var screenLockedObserver: Any?
     private var screenUnlockedObserver: Any?
     private var isScreenLocked: Bool = false
+    private var settingsObserver: AnyCancellable?
     private var windowScreenDidChangeObserver: Any?
     private var dragDetectors: [String: DragDetector] = [:] // UUID -> DragDetector
 
@@ -71,6 +73,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication)
+        DictationMonitor.shared.stop()
         NotificationCenter.default.removeObserver(self)
         if let observer = screenLockedObserver {
             DistributedNotificationCenter.default().removeObserver(observer)
@@ -431,21 +435,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.showOnboardingWindow(step: .musicPermission)
             }
         }
-        if Defaults[.hudReplacement] {
-            Task { @MainActor in
-               let authorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
-                if authorized {
-                    MediaKeyInterceptor.shared.start(requireAccessibility: true, promptIfNeeded: false)
-                } else {
-                    let granted = await XPCHelperClient.shared.ensureAccessibilityAuthorization(promptIfNeeded: false)
-                    if granted {
-                        MediaKeyInterceptor.shared.start(requireAccessibility: true, promptIfNeeded: false)
-                    }
-                }
-            }
-        }
+        WindowOverlays.shared.start()
+        DictationMonitor.shared.start()
+        AgentMonitor.shared.start()
+        saveSettingsPromptly()
 
         previousScreens = NSScreen.screens
+    }
+
+    /// Settings change in memory first. Write each change out right away, so quitting or a crash can't lose any.
+    private func saveSettingsPromptly() {
+        settingsObserver = NotificationCenter.default
+            .publisher(for: UserDefaults.didChangeNotification)
+            .debounce(for: .milliseconds(200), scheduler: RunLoop.main)
+            .sink { _ in CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication) }
     }
 
     func playWelcomeSound() {

@@ -19,7 +19,7 @@ struct MusicPlayerView: View {
     var body: some View {
         HStack {
             AlbumArtView(vm: vm, albumArtNamespace: albumArtNamespace).padding(.all, 5)
-            MusicControlsView().drawingGroup().compositingGroup()
+            MusicControlsView().drawingGroup().compositingGroup().cascade(0)
         }
     }
 }
@@ -44,10 +44,10 @@ struct AlbumArtView: View {
                 appIconOverlay
             }
         }
-        .buttonStyle(.plain)
-        // simple scale animation instead of custom PhaseAnimator
-        .scaleEffect(musicManager.isPlaying ? 1.03 : 1.0)
-        .animation(.spring(response: 0.4, dampingFraction: 0.75, blendDuration: 0), value: musicManager.isPlaying)
+        .buttonStyle(.pressable(0.95))
+        // The cover steps back while paused and comes forward again with the music.
+        .scaleEffect(musicManager.isPlaying ? 1.03 : 0.93)
+        .animation(.spring(duration: 0.55, bounce: 0.35), value: musicManager.isPlaying)
     }
 
     private func artwork(cornerRadius: CGFloat) -> some View {
@@ -60,8 +60,8 @@ struct AlbumArtView: View {
                 .cornerRadius(cornerRadius, antialiased: true)
                 // keep a simple opacity transition when artwork updates
                 .id(musicManager.albumArt) // ensure SwiftUI considers this a content change
-                .transition(.opacity)
-                .animation(.easeInOut(duration: 0.28), value: musicManager.albumArt)
+                .transition(.opacity.combined(with: .scale(scale: 1.08)))
+                .animation(Motion.value, value: musicManager.albumArt)
         }
         .aspectRatio(1, contentMode: .fit)
         .drawingGroup(opaque: false)
@@ -75,7 +75,7 @@ struct AlbumArtView: View {
                     .blur(radius: 24)
                     .scaleEffect(1.06)
                     .allowsHitTesting(false)
-                    .animation(.easeInOut(duration: 0.25), value: musicManager.isPlaying)
+                    .animation(Motion.value, value: musicManager.isPlaying)
             } else {
                 EmptyView()
             }
@@ -156,12 +156,13 @@ struct AlbumArtView: View {
 struct MusicControlsView: View {
     @ObservedObject var musicManager = MusicManager.shared
         @EnvironmentObject var vm: BoringViewModel
-        @ObservedObject var webcamManager = WebcamManager.shared
     @State private var sliderValue: Double = 0
     @State private var dragging: Bool = false
     @State private var lastDragged: Date = .distantPast
     @Default(.musicControlSlots) private var slotConfig
     @Default(.musicControlSlotLimit) private var slotLimit
+    @Default(.showPlaylistButton) private var showPlaylistButton
+    @Default(.homeShowsPlaylists) private var homeShowsPlaylists
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -174,13 +175,23 @@ struct MusicControlsView: View {
     private var songInfoAndSlider: some View {
         GeometryReader { geo in
             VStack(alignment: .leading, spacing: 4) {
-                songInfo(width: geo.size.width)
+                HStack(alignment: .top, spacing: 4) {
+                    songInfo(width: geo.size.width - (hasPlaylistButton ? 34 : 0))
+                    if hasPlaylistButton {
+                        HoverButton(icon: "music.note.list", iconColor: homeShowsPlaylists ? .effectiveAccent : .white) {
+                            withAnimation(Motion.tab) { homeShowsPlaylists.toggle() }
+                        }
+                        .help(homeShowsPlaylists ? "Hide playlists" : "Choose a playlist")
+                    }
+                }
                 musicSlider
             }
         }
         .padding(.top, 10)
         .padding(.leading, 5)
     }
+
+    private var hasPlaylistButton: Bool { showPlaylistButton && SpotifyLibrary.isInstalled }
 
     private func songInfo(width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -273,7 +284,7 @@ struct MusicControlsView: View {
         let padded = slotConfig.padded(to: sanitizedLimit, filler: .none)
         let result = Array(padded.prefix(sanitizedLimit))
         // If calendar and camera are both visible alongside music, hide the edge slots
-        let shouldHideEdges = Defaults[.showCalendar] && Defaults[.showMirror] && webcamManager.cameraAvailable && vm.isCameraExpanded
+        let shouldHideEdges = Defaults[.showCalendar] && Defaults[.showMirror] && vm.isCameraExpanded
         if shouldHideEdges && result.count >= 5 {
             return Array(result.dropFirst().dropLast())
         }
@@ -384,7 +395,7 @@ struct VolumeControlView: View {
         HStack(spacing: 4) {
             Button(action: {
                 if musicManager.volumeControlSupported {
-                    withAnimation(.easeInOut(duration: 0.12)) {
+                    withAnimation(Motion.tab) {
                         showVolumeSlider.toggle()
                     }
                 }
@@ -392,8 +403,10 @@ struct VolumeControlView: View {
                 Image(systemName: volumeIcon)
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(musicManager.volumeControlSupported ? .white : .gray)
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(Motion.quick, value: volumeIcon)
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(.pressable)
             .disabled(!musicManager.volumeControlSupported)
             .frame(width: 24)
 
@@ -429,7 +442,7 @@ struct VolumeControlView: View {
         }
         .onReceive(musicManager.$volumeControlSupported) { supported in
             if !supported {
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(Motion.tab) {
                     showVolumeSlider = false
                 }
             }
@@ -459,9 +472,13 @@ struct VolumeControlView: View {
 
 struct NotchHomeView: View {
     @EnvironmentObject var vm: BoringViewModel
-    @ObservedObject var webcamManager = WebcamManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @ObservedObject private var amphetamine = AmphetamineManager.shared
+    @Default(.showHomeBrightnessSlider) private var showHomeBrightnessSlider
+    @Default(.showHomeAwakeButtons) private var showHomeAwakeButtons
+    @Default(.showPlaylistButton) private var showPlaylistButton
+    @Default(.homeShowsPlaylists) private var homeShowsPlaylists
     let albumArtNamespace: Namespace.ID
 
     var body: some View {
@@ -470,38 +487,53 @@ struct NotchHomeView: View {
                 mainContent
             }
         }
-        // simplified: use a straightforward opacity transition
-        .transition(.opacity)
     }
 
     private var shouldShowCamera: Bool {
-        Defaults[.showMirror] && webcamManager.cameraAvailable && vm.isCameraExpanded
+        Defaults[.showMirror] && vm.isCameraExpanded
     }
 
     private var mainContent: some View {
         HStack(alignment: .top, spacing: (shouldShowCamera && Defaults[.showCalendar]) ? 10 : 15) {
             MusicPlayerView(albumArtNamespace: albumArtNamespace)
 
-            if Defaults[.showCalendar] {
+            if showPlaylistButton && homeShowsPlaylists && SpotifyLibrary.isInstalled {
+                PlaylistPicker()
+                    .frame(width: shouldShowCamera ? 170 : 215)
+                    // Scrolling the list must not close the notch.
+                    .onHover { vm.isHoveringCalendar = $0 }
+                    .onDisappear { vm.isHoveringCalendar = false }
+                    .cascade(1)
+                    .transition(SideSlide())
+            } else if Defaults[.showCalendar] {
                 CalendarView()
                     .frame(width: shouldShowCamera ? 170 : 215)
                     .onHover { isHovering in
                         vm.isHoveringCalendar = isHovering
                     }
                     .environmentObject(vm)
-                    .transition(.opacity)
+                    .cascade(1)
+                    .transition(SideSlide())
             }
 
             if shouldShowCamera {
-                CameraPreviewView(webcamManager: webcamManager)
+                CameraPreviewView()
                     .scaledToFit()
                     .opacity(vm.notchState == .closed ? 0 : 1)
                     .blur(radius: vm.notchState == .closed ? 20 : 0)
-                    .animation(.interactiveSpring(response: 0.32, dampingFraction: 0.76, blendDuration: 0), value: shouldShowCamera)
+                    .transition(SideSlide())
+            }
+
+            if showHomeBrightnessSlider {
+                HomeBrightnessSliders().cascade(2)
             }
         }
-        .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .top)), removal: .opacity))
-        .blur(radius: vm.notchState == .closed ? 30 : 0)
+        .animation(Motion.tab, value: shouldShowCamera)
+        .safeAreaInset(edge: .bottom, spacing: 8) {
+            if showHomeAwakeButtons && amphetamine.isInstalled {
+                HomeAwakeButtons().cascade(3)
+            }
+        }
     }
 }
 
@@ -571,13 +603,14 @@ struct CustomSlider: View {
     var color: Color = .white
     @Binding var dragging: Bool
     @Binding var lastDragged: Date
+    @State private var isHovering = false
     var onValueChange: ((Double) -> Void)?
     var onDragChange: ((Double) -> Void)?
 
     var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
-            let height = CGFloat(dragging ? 9 : 5)
+            let height = CGFloat(dragging ? 10 : isHovering ? 8 : 5)
             let rangeSpan = range.upperBound - range.lowerBound
 
             let progress = rangeSpan == .zero ? 0 : (value - range.lowerBound) / rangeSpan
@@ -585,22 +618,20 @@ struct CustomSlider: View {
 
             ZStack(alignment: .leading) {
                 Rectangle()
-                    .fill(.gray.opacity(0.3))
-                    .frame(height: height)
+                    .fill(.white.opacity(isHovering || dragging ? 0.24 : 0.17))
 
-                Rectangle()
+                UnevenRoundedRectangle(bottomTrailingRadius: 3, topTrailingRadius: 3)
                     .fill(color)
-                    .frame(width: filledTrackWidth, height: height)
+                    .frame(width: filledTrackWidth)
             }
-            .cornerRadius(height / 2)
+            .frame(height: height)
+            .clipShape(Capsule())
             .frame(height: 10)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { gesture in
-                        withAnimation {
-                            dragging = true
-                        }
+                        dragging = true
                         let newValue = range.lowerBound + Double(gesture.location.x / width) * rangeSpan
                         value = min(max(newValue, range.lowerBound), range.upperBound)
                         onDragChange?(value)
@@ -611,7 +642,9 @@ struct CustomSlider: View {
                         lastDragged = Date()
                     }
             )
-            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: dragging)
+            .onHover { isHovering = $0 }
+            .animation(Motion.quick, value: dragging)
+            .animation(Motion.quick, value: isHovering)
         }
     }
 }

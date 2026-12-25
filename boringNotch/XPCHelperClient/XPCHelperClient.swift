@@ -215,6 +215,148 @@ final class XPCHelperClient {
             return false
         }
     }
+    
+    // MARK: - External Display Brightness
+    
+    nonisolated func externalDisplayBrightness(displayID: CGDirectDisplayID) async -> Float? {
+        do {
+            let service = await MainActor.run {
+                ensureRemoteService()
+            }
+            let result: NSNumber? = try await service.withContinuation { service, continuation in
+                service.externalDisplayBrightness(displayID) { value in
+                    continuation.resume(returning: value)
+                }
+            }
+            return result?.floatValue
+        } catch {
+            return nil
+        }
+    }
+    
+    nonisolated func setExternalDisplayBrightness(_ value: Float, displayID: CGDirectDisplayID) async -> Bool {
+        do {
+            let service = await MainActor.run {
+                ensureRemoteService()
+            }
+            return try await service.withContinuation { service, continuation in
+                service.setExternalDisplayBrightness(value, displayID: displayID) { success in
+                    continuation.resume(returning: success)
+                }
+            }
+        } catch {
+            return false
+        }
+    }
+    
+    // MARK: - Dictation
+    
+    nonisolated func dictation(hidingCircle: Bool) async -> HelperDictation? {
+        await decoded(HelperDictation.self) { $0.dictation(hidingCircle: hidingCircle, with: $1) }
+    }
+    
+    nonisolated func performDictationAction(_ action: String, message: Int = 0, button: Int = 0) async {
+        let service = await MainActor.run { ensureRemoteService() }
+        try? await service.withService { $0.performDictationAction(action, message: message, button: button) }
+    }
+    
+    /// The reply comes on a background queue, so the app can wait for it while quitting.
+    @MainActor func showDictationCircle(_ done: @escaping @Sendable () -> Void) {
+        let helper = connection?.remoteObjectProxyWithErrorHandler { _ in done() } as? BoringNotchXPCHelperProtocol
+        guard let helper else { return done() }
+        helper.showDictationCircle(with: done)
+    }
+    
+    // MARK: - Claude Code
+    
+    nonisolated func claudeRequests(after version: Int) async -> HelperClaudeRequests? {
+        await decoded(HelperClaudeRequests.self) { $0.claudeRequests(after: version, with: $1) }
+    }
+    
+    /// False when Claude doesn't wait for it anymore.
+    nonisolated func answerClaudeRequest(_ id: String, with answer: HelperClaudeAnswer) async -> Bool {
+        guard let data = try? JSONEncoder().encode(answer) else { return false }
+        let service = await MainActor.run { ensureRemoteService() }
+        let result: Bool? = try? await service.withContinuation { service, continuation in
+            service.answerClaudeRequest(id, with: data) { continuation.resume(returning: $0) }
+        }
+        return result ?? false
+    }
+    
+    nonisolated func stopClaudeRequests() async {
+        let service = await MainActor.run { ensureRemoteService() }
+        try? await service.withService { $0.stopClaudeRequests() }
+    }
+    
+    nonisolated func claudeFolders() async -> [HelperClaudeFolder] {
+        await decoded([HelperClaudeFolder].self) { $0.claudeFolders(with: $1) } ?? []
+    }
+    
+    /// What went wrong, or nil.
+    nonisolated func connectClaude(_ folder: String, isOn: Bool) async -> String? {
+        await text { $0.connectClaude(folder, isOn: isOn, with: $1) }
+    }
+    
+    nonisolated func claudeSessions(withActivity: Bool) async -> [HelperClaudeSession]? {
+        await decoded([HelperClaudeSession].self) { $0.claudeSessions(withActivity: withActivity, with: $1) }
+    }
+    
+    /// What went wrong, or nil.
+    nonisolated func openClaudeSession(_ id: String) async -> String? {
+        await text { $0.openClaudeSession(id, with: $1) }
+    }
+    
+    private nonisolated func text(
+        _ request: @escaping (BoringNotchXPCHelperProtocol, @escaping (String?) -> Void) -> Void
+    ) async -> String? {
+        let service = await MainActor.run { ensureRemoteService() }
+        let result: String?? = try? await service.withContinuation { service, continuation in
+            request(service) { continuation.resume(returning: $0) }
+        }
+        guard let result else { return "The notch's helper didn't answer. Try again." }
+        return result
+    }
+    
+    // MARK: - Windows of other apps
+    
+    /// Nil when Accessibility access is missing or the helper can't be reached.
+    nonisolated func appWindows(pids: [pid_t]) async -> [HelperWindow]? {
+        await decoded([HelperWindow].self) { service, reply in
+            service.appWindows(pids.map { NSNumber(value: $0) }, with: reply)
+        }
+    }
+    
+    nonisolated func dockItem(at point: CGPoint) async -> HelperAppIcon? {
+        await decoded(HelperAppIcon.self) { $0.dockItem(atX: point.x, y: point.y, with: $1) }
+    }
+    
+    nonisolated func spotifyPlaylists() async -> [HelperPlaylist]? {
+        await decoded([HelperPlaylist].self) { $0.spotifyPlaylists(with: $1) }
+    }
+    
+    nonisolated func appSwitcherSelection() async -> HelperAppIcon? {
+        await decoded(HelperAppIcon.self) { $0.appSwitcherSelection(with: $1) }
+    }
+    
+    @discardableResult
+    nonisolated func performWindowAction(_ action: String, windowID: CGWindowID, pid: pid_t) async -> Bool {
+        let service = await MainActor.run { ensureRemoteService() }
+        let result: Bool? = try? await service.withContinuation { service, continuation in
+            service.performWindowAction(action, windowID: windowID, pid: pid) { continuation.resume(returning: $0) }
+        }
+        return result ?? false
+    }
+    
+    private nonisolated func decoded<T: Decodable>(
+        _ type: T.Type, _ request: @escaping (BoringNotchXPCHelperProtocol, @escaping (Data?) -> Void) -> Void
+    ) async -> T? {
+        let service = await MainActor.run { ensureRemoteService() }
+        let data: Data?? = try? await service.withContinuation { service, continuation in
+            request(service) { continuation.resume(returning: $0) }
+        }
+        guard let data, let data else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
+    }
 }
 
 extension Notification.Name {

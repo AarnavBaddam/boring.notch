@@ -37,9 +37,15 @@ class BoringViewModel: NSObject, ObservableObject {
     @Published var notchSize: CGSize = getClosedNotchSize()
     @Published var closedNotchSize: CGSize = getClosedNotchSize()
     
-    let webcamManager = WebcamManager.shared
-    @Published var isCameraExpanded: Bool = false
-    @Published var isRequestingAuthorization: Bool = false
+    /// Whether the mirror is open. The camera is on for just as long.
+    @Published var isCameraExpanded: Bool = false {
+        didSet {
+            guard isCameraExpanded != oldValue else { return }
+            MainActor.assumeIsolated {
+                if isCameraExpanded { WebcamManager.shared.start() } else { WebcamManager.shared.stop() }
+            }
+        }
+    }
     
     deinit {
         destroy()
@@ -64,6 +70,13 @@ class BoringViewModel: NSObject, ObservableObject {
                 shelf || drag || general
             }
             .assign(to: \.anyDropZoneTargeting, on: self)
+            .store(in: &cancellables)
+        
+        // The mirror is part of Home, and can be switched off in Settings.
+        Publishers.CombineLatest(coordinator.$currentView, Defaults.publisher(.showMirror).map(\.newValue))
+            .sink { [weak self] view, isEnabled in
+                if view != .home || !isEnabled { self?.isCameraExpanded = false }
+            }
             .store(in: &cancellables)
         
         setupDetectorObserver()
@@ -95,7 +108,7 @@ class BoringViewModel: NSObject, ObservableObject {
             .removeDuplicates()
             .receive(on: RunLoop.main)
             .sink { [weak self] shouldHide in
-                withAnimation(.smooth) {
+                withAnimation(Motion.close) {
                     self?.hideOnClosed = shouldHide
                 }
             }
@@ -128,52 +141,10 @@ class BoringViewModel: NSObject, ObservableObject {
         return max(0, menuBarHeight - currentHeight)
     }
 
+    /// From another tab it goes to Home first.
     func toggleCameraPreview() {
-        if isRequestingAuthorization {
-            return
-        }
-
-        switch webcamManager.authorizationStatus {
-        case .authorized:
-            if webcamManager.isSessionRunning {
-                webcamManager.stopSession()
-                isCameraExpanded = false
-            } else if webcamManager.cameraAvailable {
-                webcamManager.startSession()
-                isCameraExpanded = true
-            }
-
-        case .denied, .restricted:
-            DispatchQueue.main.async {
-                NSApp.setActivationPolicy(.regular)
-                NSApp.activate(ignoringOtherApps: true)
-
-                let alert = NSAlert()
-                alert.messageText = "Camera Access Required"
-                alert.informativeText = "Please allow camera access in System Settings."
-                alert.addButton(withTitle: "Open Settings")
-                alert.addButton(withTitle: "Cancel")
-
-                if alert.runModal() == .alertFirstButtonReturn {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }
-
-                NSApp.setActivationPolicy(.accessory)
-                NSApp.deactivate()
-            }
-
-        case .notDetermined:
-            isRequestingAuthorization = true
-            webcamManager.checkAndRequestVideoAuthorization()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                self.isRequestingAuthorization = false
-            }
-
-        default:
-            break
-        }
+        coordinator.show(.home)
+        withAnimation(Motion.tab) { isCameraExpanded.toggle() }
     }
     
     func isMouseHovering(position: NSPoint = NSEvent.mouseLocation) -> Bool {
@@ -189,12 +160,26 @@ class BoringViewModel: NSObject, ObservableObject {
         return false
     }
 
+    /// Taller for Home's Amphetamine buttons, for lists, and for a whole question from Claude.
+    var openSize: CGSize {
+        var size = openNotchSize
+        let isList = coordinator.currentView == .calendar || coordinator.currentView == .agents
+        let isTall = isList || (coordinator.currentView == .home && HomeAwakeButtons.isShown)
+        if isTall { size.height += homeAwakeButtonsHeight }
+        if coordinator.currentView == .agents, AgentMonitor.shared.reviewed != nil {
+            // The tabs above and the edge below take the rest.
+            size.height = max(size.height, min(AgentMonitor.shared.reviewHeight + 60, size.height + 120))
+        }
+        return size
+    }
+
     func open() {
-        self.notchSize = openNotchSize
+        self.notchSize = openSize
         self.notchState = .open
         
         // Force music information update when notch is opened
         MusicManager.shared.forceUpdate()
+        ExternalDisplayManager.shared.refresh()
     }
 
     func close() {
@@ -205,6 +190,7 @@ class BoringViewModel: NSObject, ObservableObject {
         self.notchSize = getClosedNotchSize(screenUUID: self.screenUUID)
         self.closedNotchSize = self.notchSize
         self.notchState = .closed
+        self.isCameraExpanded = false
         self.isBatteryPopoverActive = false
         self.coordinator.sneakPeek.show = false
         self.edgeAutoOpenActive = false

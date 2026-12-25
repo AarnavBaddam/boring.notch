@@ -51,6 +51,16 @@ class BoringViewCoordinator: ObservableObject {
     static let shared = BoringViewCoordinator()
 
     @Published var currentView: NotchViews = .home
+    /// 1 when the chosen tab is to the right of the last one, -1 when it is to the left.
+    private(set) var tabDirection: CGFloat = 1
+
+    func show(_ view: NotchViews) {
+        guard view != currentView else { return }
+        let order = tabs.map(\.view)
+        tabDirection = (order.firstIndex(of: view) ?? 0) >= (order.firstIndex(of: currentView) ?? 0) ? 1 : -1
+        withAnimation(Motion.tab) { currentView = view }
+    }
+
     private var sneakPeekDispatch: DispatchWorkItem?
     private var expandingViewDispatch: DispatchWorkItem?
     private var hudEnableTask: Task<Void, Never>?
@@ -129,16 +139,8 @@ class BoringViewCoordinator: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in
                 guard let self = self else { return }
-                let granted = await XPCHelperClient.shared.isAccessibilityAuthorized()
-                if !granted {
-                    // If permission was revoked, disable HUD replacement
-                    Defaults[.hudReplacement] = false
-                } else {
-                    // If permission granted and user prefers HUD replacement, ensure interceptor is running
-                    if Defaults[.hudReplacement] {
-                        MediaKeyInterceptor.shared.start(requireAccessibility: true, promptIfNeeded: false)
-                    }
-                }
+                // Losing access only pauses the HUD. The setting is the user's choice, so it stays as they left it.
+                self.updateMediaKeys(isGranted: await XPCHelperClient.shared.isAccessibilityAuthorized())
             }
         }
 
@@ -151,45 +153,26 @@ class BoringViewCoordinator: ObservableObject {
                     self.hudEnableTask?.cancel()
                     self.hudEnableTask = nil
 
-                    if change.newValue {
-                        self.hudEnableTask = Task { @MainActor in
-                            // Check prior authorization so we only restart if permissions were newly granted
-                            let priorAuthorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
-
-                            MediaKeyInterceptor.shared.start(requireAccessibility: true, promptIfNeeded: true)
-
-                            let granted = await MediaKeyInterceptor.shared.ensureAccessibilityAuthorization(promptIfNeeded: false)
-
-                            if Task.isCancelled { return }
-
-                            if granted {
-                                // Restart only if authorization was newly granted
-                                if !priorAuthorized {
-                                    // newly granted; restart
-                                    ApplicationRelauncher.restart()
-                                } else {
-                                    // already granted; no restart needed
-                                }
-                            } else {
-                                Defaults[.hudReplacement] = false
-                            }
+                    self.hudEnableTask = Task { @MainActor in
+                        let granted = await XPCHelperClient.shared.isAccessibilityAuthorized()
+                        guard !Task.isCancelled else { return }
+                        self.updateMediaKeys(isGranted: granted)
+                        // Ask only when the user has just turned it on, not at every launch.
+                        if change.newValue && !change.oldValue && !granted {
+                            XPCHelperClient.shared.requestAccessibilityAuthorization()
                         }
-                    } else {
-                        MediaKeyInterceptor.shared.stop()
                     }
                 }
             }
 
-        // On startup, ensure the hudReplacement state reflects current authorization
-        Task { @MainActor in
-            if Defaults[.hudReplacement] {
-                let authorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
-                if !authorized {
-                    Defaults[.hudReplacement] = false
-                } else {
-                    MediaKeyInterceptor.shared.start(requireAccessibility: true, promptIfNeeded: false)
-                }
-            }
+        AccessibilityStatus.shared.start()
+    }
+
+    private func updateMediaKeys(isGranted: Bool) {
+        if isGranted && Defaults[.hudReplacement] {
+            MediaKeyInterceptor.shared.start(requireAccessibility: true, promptIfNeeded: false)
+        } else {
+            MediaKeyInterceptor.shared.stop()
         }
     }
     
@@ -235,7 +218,8 @@ class BoringViewCoordinator: ObservableObject {
             }
         }
         Task { @MainActor in
-            withAnimation(.smooth) {
+            // Already open: only the level moves.
+            withAnimation(status && self.sneakPeek.show ? Motion.quick : status ? Motion.open : Motion.close) {
                 self.sneakPeek.show = status
                 self.sneakPeek.type = type
                 self.sneakPeek.value = value
@@ -259,7 +243,7 @@ class BoringViewCoordinator: ObservableObject {
             try? await Task.sleep(for: .seconds(duration))
             guard let self = self, !Task.isCancelled else { return }
             await MainActor.run {
-                withAnimation {
+                withAnimation(Motion.close) {
                     self.toggleSneakPeek(status: false, type: .music)
                     self.sneakPeekDuration = 1.5
                 }
@@ -284,7 +268,7 @@ class BoringViewCoordinator: ObservableObject {
         browser: BrowserType = .chromium
     ) {
         Task { @MainActor in
-            withAnimation(.smooth) {
+            withAnimation(status ? Motion.open : Motion.close) {
                 self.expandingView.show = status
                 self.expandingView.type = type
                 self.expandingView.value = value

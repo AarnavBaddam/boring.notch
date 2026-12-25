@@ -70,7 +70,7 @@ enum OptionKeyAction: String, CaseIterable, Identifiable, Defaults.Serializable 
 
 extension Defaults.Keys {
     // MARK: General
-    static let menubarIcon = Key<Bool>("menubarIcon", default: true)
+    static let menubarIcon = Key<Bool>("menubarIcon", default: false)
     static let showOnAllDisplays = Key<Bool>("showOnAllDisplays", default: false)
     static let automaticallySwitchDisplay = Key<Bool>("automaticallySwitchDisplay", default: true)
     static let releaseName = Key<String>("releaseName", default: "Flying Rabbit 🐇🪽")
@@ -92,7 +92,7 @@ extension Defaults.Keys {
     static let notchHeight = Key<CGFloat>("notchHeight", default: 32)
     //static let openLastTabByDefault = Key<Bool>("openLastTabByDefault", default: false)
     static let showOnLockScreen = Key<Bool>("showOnLockScreen", default: false)
-    static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: false)
+    static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: true)
     
     // MARK: Appearance
     static let showEmojis = Key<Bool>("showEmojis", default: false)
@@ -168,8 +168,47 @@ extension Defaults.Keys {
     static let autoRemoveShelfItems = Key<Bool>("autoRemoveShelfItems", default: false)
     static let expandedDragDetection = Key<Bool>("expandedDragDetection", default: true)
     
+    // MARK: External displays
+    static let showDisplayTab = Key<Bool>("showDisplayTab", default: true)
+    static let showHomeBrightnessSlider = Key<Bool>("showHomeBrightnessSlider", default: true)
+    
+    // MARK: Windows
+    static let showWindowsTab = Key<Bool>("showWindowsTab", default: false)
+    static let dockPreviews = Key<Bool>("dockPreviews", default: true)
+    static let dockPreviewDelay = Key<Double>("dockPreviewDelay", default: 0.2)
+    static let commandTabPreviews = Key<Bool>("commandTabPreviews", default: false)
+    static let pauseForDockDoor = Key<Bool>("pauseForDockDoor", default: true)
+    static let windowSwitcher = Key<Bool>("windowSwitcher", default: false)
+    
+    // MARK: Dictation
+    static let dictationInNotch = Key<Bool>("dictationInNotch", default: true)
+    static let hideDictationCircle = Key<Bool>("hideDictationCircle", default: true)
+    
+    // MARK: Claude Code
+    static let claudeAlerts = Key<Bool>("claudeAlerts", default: true)
+    static let showAgentsTab = Key<Bool>("showAgentsTab", default: true)
+    // Sessions the user doesn't want to see in the notch, by origin
+    static let hiddenAgents = Key<[String]>("hiddenAgents", default: [])
+    
+    // MARK: Spotify
+    static let showPlaylistButton = Key<Bool>("showPlaylistButton", default: true)
+    static let homeShowsPlaylists = Key<Bool>("homeShowsPlaylists", default: false)
+    static let spotifyPlaylists = Key<[SpotifyPlaylist]>("spotifyPlaylists", default: [])
+    static let spotifyAdded = Key<[SpotifyPlaylist]>("spotifyAdded", default: [])
+    
+    // MARK: Amphetamine
+    static let showAwakeTab = Key<Bool>("showAwakeTab", default: true)
+    static let showHomeAwakeButtons = Key<Bool>("showHomeAwakeButtons", default: true)
+    
     // MARK: Calendar
+    static let showCalendarTab = Key<Bool>("showCalendarTab", default: true)
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)
+    // Account whose calendars are shown, or nil for every account
+    static let calendarAccount = Key<String?>("calendarAccount", default: nil)
+    // Google sign-in (the sign-in itself is in a private file)
+    static let googleClientID = Key<String>("googleClientID", default: "")
+    static let googleAccountEmail = Key<String?>("googleAccountEmail", default: nil)
+    static let googleCalendars = Key<[SavedGoogleCalendar]>("googleCalendars", default: [])
     static let hideAllDayEvents = Key<Bool>("hideAllDayEvents", default: false)
     static let showFullEventTitles = Key<Bool>("showFullEventTitles", default: false)
     static let autoScrollToNextEvent = Key<Bool>("autoScrollToNextEvent", default: true)

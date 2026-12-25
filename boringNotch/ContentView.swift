@@ -16,15 +16,17 @@ import SwiftUIIntrospect
 @MainActor
 struct ContentView: View {
     @EnvironmentObject var vm: BoringViewModel
-    @ObservedObject var webcamManager = WebcamManager.shared
-
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @ObservedObject private var dictation = DictationMonitor.shared
+    @ObservedObject private var agents = AgentMonitor.shared
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
+    /// The pointer has been on Claude's question for long enough to show all of it.
+    @State private var isQuestionOpen = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
 
     @State private var gestureProgress: CGFloat = .zero
@@ -38,10 +40,20 @@ struct ContentView: View {
     @Default(.showNotHumanFace) var showNotHumanFace
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
-    private let animationSpring = Animation.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0)
+    private let animationSpring = Motion.open
 
     private let extendedHoverPadding: CGFloat = 30
     private let zeroHeightHoverPadding: CGFloat = 10
+
+    /// Claude waits for an answer, or just got one, and the notch is free to say so.
+    private var showsAlert: Bool {
+        vm.notchState == .closed && !coordinator.firstLaunch && !dictation.isShowing && (agents.current != nil || agents.outcome != nil)
+    }
+
+    /// Beside the camera, in full screen as well. Nil space there means the closed notch is out of sight.
+    private var showsAlertSign: Bool { showsAlert && vm.effectiveClosedNotchHeight > 0 }
+
+    private var showsQuestion: Bool { showsAlert && isQuestionOpen && agents.current != nil }
 
     private var topCornerRadius: CGFloat {
        ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
@@ -54,7 +66,7 @@ struct ContentView: View {
             topCornerRadius: topCornerRadius,
             bottomCornerRadius: ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
                 ? cornerRadiusInsets.opened.bottom
-                : cornerRadiusInsets.closed.bottom
+                : showsQuestion ? 22 : cornerRadiusInsets.closed.bottom
         )
     }
 
@@ -65,6 +77,8 @@ struct ContentView: View {
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
         {
             chinWidth = 640
+        } else if showsAlertSign {
+            chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
             && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle)
             && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed
@@ -87,6 +101,8 @@ struct ContentView: View {
             let scaleFactor = 1.0 + gestureProgress * 0.01
             return max(0.6, scaleFactor)
         }()
+        // The closed notch leans towards the pointer before it opens.
+        let hoverScale: CGFloat = isHovering && vm.notchState == .closed && !dictation.isShowing && !showsQuestion && !Motion.isReduced ? 1.04 : 1
         
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
@@ -120,19 +136,18 @@ struct ContentView: View {
                 mainLayout
                     .frame(height: vm.notchState == .open ? vm.notchSize.height : nil)
                     .conditionalModifier(true) { view in
-                        let openAnimation = Animation.spring(response: 0.42, dampingFraction: 0.8, blendDuration: 0)
-                        let closeAnimation = Animation.spring(response: 0.45, dampingFraction: 1.0, blendDuration: 0)
-                        
-                        return view
-                            .animation(vm.notchState == .open ? openAnimation : closeAnimation, value: vm.notchState)
-                            .animation(.smooth, value: gestureProgress)
+                        view
+                            .animation(vm.notchState == .open ? Motion.open : Motion.close, value: vm.notchState)
+                            .animation(Motion.quick, value: gestureProgress)
                     }
                     .contentShape(Rectangle())
                     .onHover { hovering in
                         handleHover(hovering)
                     }
                     .onTapGesture {
-                        doOpen()
+                        // Clicks belong to the dictation panel while it's down.
+                        guard !dictation.isShowing else { return }
+                        if showsAlert { openQuestion() } else { doOpen() }
                     }
                     .conditionalModifier(Defaults[.enableGestures]) { view in
                         view
@@ -166,18 +181,41 @@ struct ContentView: View {
                                 guard !Task.isCancelled else { return }
                                 await MainActor.run {
                                     if self.vm.notchState == .open && !self.isHovering && !self.vm.isBatteryPopoverActive && !SharingStateManager.shared.preventNotchClose {
-                                        self.vm.close()
+                                        withAnimation(Motion.close) { self.vm.close() }
                                     }
                                 }
                             }
                         }
                     }
+                    .onChange(of: coordinator.currentView) {
+                        if vm.notchState == .open {
+                            withAnimation(Motion.tab) { vm.notchSize = vm.openSize }
+                        }
+                    }
                     .onChange(of: vm.notchState) { _, newState in
                         if newState == .closed && isHovering {
-                            withAnimation {
+                            withAnimation(Motion.close) {
                                 isHovering = false
                             }
                         }
+                    }
+                    .onChange(of: dictation.phase) { old, _ in
+                        // The dictation panel comes down from the closed notch.
+                        if old == .idle && vm.notchState == .open { withAnimation(Motion.close) { vm.close() } }
+                    }
+                    .onChange(of: [agents.reviewed == nil ? 0 : 1, agents.reviewHeight]) {
+                        if vm.notchState == .open { withAnimation(Motion.tab) { vm.notchSize = vm.openSize } }
+                    }
+                    .onChange(of: agents.current?.id) { old, new in
+                        if new == nil {
+                            isQuestionOpen = false
+                        } else if old == nil && isHovering && vm.notchState == .closed {
+                            // It came up right under the pointer.
+                            handleHover(true)
+                        }
+                    }
+                    .onChange(of: agents.isTyping) {
+                        if !agents.isTyping && !isHovering { closeQuestion() }
                     }
                     .onChange(of: vm.isBatteryPopoverActive) {
                         if !vm.isBatteryPopoverActive && !isHovering && vm.notchState == .open && !SharingStateManager.shared.preventNotchClose {
@@ -187,7 +225,7 @@ struct ContentView: View {
                                 guard !Task.isCancelled else { return }
                                 await MainActor.run {
                                     if !self.vm.isBatteryPopoverActive && !self.isHovering && self.vm.notchState == .open && !SharingStateManager.shared.preventNotchClose {
-                                        self.vm.close()
+                                        withAnimation(Motion.close) { self.vm.close() }
                                     }
                                 }
                             }
@@ -216,11 +254,11 @@ struct ContentView: View {
         .frame(maxWidth: windowSize.width, maxHeight: windowSize.height, alignment: .top)
         .compositingGroup()
         .scaleEffect(
-            x: gestureScale,
-            y: gestureScale,
+            x: gestureScale * hoverScale,
+            y: gestureScale * hoverScale,
             anchor: .top
         )
-        .animation(.smooth, value: gestureProgress)
+        .animation(Motion.quick, value: gestureProgress)
         .background(dragDetector)
         .environmentObject(vm)
         .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
@@ -245,7 +283,7 @@ struct ContentView: View {
 
                 vm.dropEvent = false
                 if !SharingStateManager.shared.preventNotchClose {
-                    vm.close()
+                    withAnimation(Motion.close) { vm.close() }
                 }
             }
         }
@@ -253,7 +291,7 @@ struct ContentView: View {
 
     @ViewBuilder
     func NotchLayout() -> some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: vm.notchState == .open ? .leading : .center) {
             VStack(alignment: .leading) {
                 if coordinator.firstLaunch {
                     Spacer()
@@ -293,9 +331,13 @@ struct ContentView: View {
                             .frame(width: 76, alignment: .trailing)
                         }
                         .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
+                        .transition(.blurReplace)
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
-                              .transition(.opacity)
+                              .transition(.blurReplace)
+                      } else if showsAlertSign {
+                          AgentActivity()
+                              .transition(.blurReplace)
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)
@@ -329,6 +371,7 @@ struct ContentView: View {
                               .padding(.bottom, 10)
                               .padding(.leading, 4)
                               .padding(.trailing, 8)
+                              .transition(NotchReveal.transition)
                           }
                           // Old sneak peek music
                           else if coordinator.sneakPeek.type == .music {
@@ -341,6 +384,7 @@ struct ContentView: View {
                                   }
                                   .foregroundStyle(.gray)
                                   .padding(.bottom, 10)
+                                  .transition(NotchReveal.transition)
                               }
                           }
                       }
@@ -351,26 +395,50 @@ struct ContentView: View {
                       .fixedSize()
               }
               .zIndex(2)
+            if vm.notchState == .closed && dictation.isShowing && !coordinator.firstLaunch {
+                DictationView()
+                    .padding(.top, vm.effectiveClosedNotchHeight == 0 ? 6 : 0)
+                    .padding(.bottom, 10)
+                    .transition(NotchReveal.transition)
+            }
+            if showsAlert && (showsQuestion || agents.isPeeking || agents.outcome != nil) {
+                AgentAlertView(isExpanded: showsQuestion)
+                    .padding(.top, vm.effectiveClosedNotchHeight == 0 ? 6 : 0)
+                    .transition(NotchReveal.transition)
+            }
             if vm.notchState == .open {
-                VStack {
-                    switch coordinator.currentView {
-                    case .home:
-                        NotchHomeView(albumArtNamespace: albumArtNamespace)
-                    case .shelf:
-                        ShelfView()
-                    }
+                ZStack {
+                    currentPage
+                        .id(coordinator.currentView)
+                        .transition(TabSlide.transition)
                 }
-                .transition(
-                    .scale(scale: 0.8, anchor: .top)
-                    .combined(with: .opacity)
-                    .animation(.smooth(duration: 0.35))
-                )
+                .transition(NotchReveal.transition)
                 .zIndex(1)
                 .allowsHitTesting(vm.notchState == .open)
                 .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
             }
         }
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], delegate: GeneralDropTargetDelegate(isTargeted: $vm.generalDropTargeting))
+    }
+
+    @ViewBuilder
+    private var currentPage: some View {
+        switch coordinator.currentView {
+        case .home:
+            NotchHomeView(albumArtNamespace: albumArtNamespace)
+        case .calendar:
+            CalendarTabView()
+        case .agents:
+            AgentsTabView()
+        case .shelf:
+            ShelfView()
+        case .display:
+            DisplayBrightnessView()
+        case .awake:
+            AwakeView()
+        case .windows:
+            WindowsView()
+        }
     }
 
     @ViewBuilder
@@ -499,7 +567,8 @@ struct ContentView: View {
     var dragDetector: some View {
         if Defaults[.boringShelf] && vm.notchState == .closed {
             Color.clear
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: windowSize.height - questionRoom)
+                .frame(maxHeight: .infinity, alignment: .top)
                 .contentShape(Rectangle())
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], isTargeted: $vm.dragDetectorTargeting) { providers in
             vm.dropEvent = true
@@ -517,13 +586,23 @@ struct ContentView: View {
         }
     }
 
+    private func openQuestion() {
+        guard showsAlert, agents.current != nil else { return }
+        withAnimation(Motion.open) { isQuestionOpen = true }
+    }
+
+    private func closeQuestion() {
+        guard isQuestionOpen, !agents.isTyping else { return }
+        withAnimation(Motion.close) { isQuestionOpen = false }
+    }
+
     // MARK: - Hover Management
 
     private func handleHover(_ hovering: Bool) {
         hoverTask?.cancel()
         
         if hovering {
-            withAnimation(animationSpring) {
+            withAnimation(Motion.hover) {
                 isHovering = true
             }
             
@@ -531,8 +610,18 @@ struct ContentView: View {
                 haptics.toggle()
             }
             
+            if showsAlert {
+                // Long enough not to jump at a pointer that only passes by.
+                hoverTask = Task {
+                    try? await Task.sleep(for: .milliseconds(120))
+                    if !Task.isCancelled && isHovering { openQuestion() }
+                }
+                return
+            }
+            
             guard vm.notchState == .closed,
                   !coordinator.sneakPeek.show,
+                  !dictation.isShowing,
                   Defaults[.openNotchOnHover] else { return }
             
             hoverTask = Task {
@@ -542,6 +631,7 @@ struct ContentView: View {
                 await MainActor.run {
                     guard self.vm.notchState == .closed,
                           self.isHovering,
+                          !self.dictation.isShowing,
                           !self.coordinator.sneakPeek.show else { return }
                     
                     self.doOpen()
@@ -549,16 +639,18 @@ struct ContentView: View {
             }
         } else {
             hoverTask = Task {
-                try? await Task.sleep(for: .milliseconds(100))
+                // A question is easier to keep open: the way to a button may lead past its edge.
+                try? await Task.sleep(for: .milliseconds(showsQuestion ? 350 : 100))
                 guard !Task.isCancelled else { return }
                 
                 await MainActor.run {
                     withAnimation(animationSpring) {
                         self.isHovering = false
                     }
+                    closeQuestion()
                     
                     if self.vm.notchState == .open && !self.vm.isBatteryPopoverActive && !SharingStateManager.shared.preventNotchClose {
-                        self.vm.close()
+                        withAnimation(Motion.close) { self.vm.close() }
                     }
                 }
             }
@@ -568,7 +660,8 @@ struct ContentView: View {
     // MARK: - Gesture Handling
 
     private func handleDownGesture(translation: CGFloat, phase: NSEvent.Phase) {
-        guard vm.notchState == .closed else { return }
+        // Scrolling through a command must not open the notch.
+        guard vm.notchState == .closed, !showsQuestion, !dictation.isShowing else { return }
 
         if phase == .ended {
             withAnimation(animationSpring) { gestureProgress = .zero }
@@ -609,7 +702,7 @@ struct ContentView: View {
             }
             if !SharingStateManager.shared.preventNotchClose { 
                 gestureProgress = .zero
-                vm.close()
+                withAnimation(Motion.close) { vm.close() }
             }
 
             if Defaults[.enableHaptics] {

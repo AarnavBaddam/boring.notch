@@ -43,6 +43,7 @@
 		1163988D2DF5CAB40052E6AF /* EventModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1163988C2DF5CAB40052E6AF /* EventModel.swift */; };
 		1163988F2DF5CC870052E6AF /* CalendarModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1163988E2DF5CC870052E6AF /* CalendarModel.swift */; };
 		116398962DF5D6C00052E6AF /* CalendarServiceProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 116398952DF5D6C00052E6AF /* CalendarServiceProviding.swift */; };
+		D15B00012F00000300000002 /* GoogleSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000300000001 /* GoogleSession.swift */; };
 		117AB5172E30E09C00558921 /* MediaRemoteAdapter.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 112B0EBA2E30DD5000562D6C /* MediaRemoteAdapter.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		118D1FD12E98FF5F00A2FF63 /* SharingStateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118D1FD02E98FF5F00A2FF63 /* SharingStateManager.swift */; };
 		118EBE252E92DCCB00D54B5A /* AssociatedObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118EBE242E92DCCB00D54B5A /* AssociatedObject.swift */; };
@@ -58,6 +59,7 @@
 		11A45C792E34E63100CEB175 /* MediaChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A45C782E34E63100CEB175 /* MediaChecker.swift */; };
 		11C5E3132DFE85970065821E /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11C5E3112DFE85970065821E /* SettingsWindowController.swift */; };
 		11C5E3162DFE88510065821E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11C5E3152DFE88510065821E /* SettingsView.swift */; };
+		D15B00012F00000500000002 /* CalendarSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000500000001 /* CalendarSettings.swift */; };
 		11CC44A22CEE614100C7244B /* BoringViewCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */; };
 		11CFC65B2E097E9D00748C80 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CFC65A2E097E9D00748C80 /* WelcomeView.swift */; };
 		11CFC65F2E097F2F00748C80 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CFC65E2E097F2100748C80 /* OnboardingView.swift */; };
@@ -85,6 +87,7 @@
 		14A7E5882C64A89C008C1BE9 /* HelloAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14A7E5872C64A89C008C1BE9 /* HelloAnimation.swift */; };
 		14A7E5972C65FD31008C1BE9 /* boring.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 14A7E5962C65FD31008C1BE9 /* boring.m4a */; };
 		14C08BB62C8DE42D000F8AA0 /* CalendarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C08BB52C8DE42D000F8AA0 /* CalendarManager.swift */; };
+		D15B00012F00000400000002 /* GoogleCalendarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000400000001 /* GoogleCalendarManager.swift */; };
 		14C08BB92C8DE4B1000F8AA0 /* BoringCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C08BB82C8DE4B1000F8AA0 /* BoringCalendar.swift */; };
 		14C08BC12C8E03AD000F8AA0 /* NSImage+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C08BC02C8E03AD000F8AA0 /* NSImage+Extensions.swift */; };
 		14CEF4162C5CAED300855D72 /* boringNotchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14CEF4152C5CAED300855D72 /* boringNotchApp.swift */; };
@@ -140,6 +143,28 @@
 		B1D365D02C6A9A6C0047BDBC /* SystemEventIndicatorModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D365CF2C6A9A6C0047BDBC /* SystemEventIndicatorModifier.swift */; };
 		B1D6FD432C6603730015F173 /* SoftwareUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */; };
 		B1F0A0022E60000100000001 /* BrightnessManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F0A0012E60000100000001 /* BrightnessManager.swift */; };
+		D15B00012F00000200000002 /* DisplayBrightnessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000200000001 /* DisplayBrightnessView.swift */; };
+		D15B00012F00000700000002 /* AwakeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000700000001 /* AwakeView.swift */; };
+		D15B00012F00000800000002 /* WindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000800000001 /* WindowManager.swift */; };
+		D15B00012F00001100000002 /* DictationMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001100000001 /* DictationMonitor.swift */; };
+		D15B00012F00000900000002 /* AccessibilityStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000900000001 /* AccessibilityStatus.swift */; };
+		D15B00012F00000A00000002 /* SpotifyLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000A00000001 /* SpotifyLibrary.swift */; };
+		D15B00012F00000B00000002 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000B00000001 /* Motion.swift */; };
+		D15B00012F00000D00000002 /* PlaylistPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000D00000001 /* PlaylistPicker.swift */; };
+		D15B00012F00000E00000002 /* WindowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000E00000001 /* WindowCard.swift */; };
+		D15B00012F00000F00000002 /* WindowOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000F00000001 /* WindowOverlays.swift */; };
+		D15B00012F00001000000002 /* WindowsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001000000001 /* WindowsView.swift */; };
+		D15B00012F00001200000002 /* DictationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001200000001 /* DictationView.swift */; };
+		D15B00012F00001300000002 /* CalendarTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001300000001 /* CalendarTabView.swift */; };
+		D15B00012F00001400000002 /* AgentMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001400000001 /* AgentMonitor.swift */; };
+		D15B00012F00001500000002 /* PanelButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001500000001 /* PanelButtons.swift */; };
+		D15B00012F00001600000002 /* AgentAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001600000001 /* AgentAlertView.swift */; };
+		D15B00012F00001700000002 /* AgentsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001700000001 /* AgentsTabView.swift */; };
+		D15B00012F00001800000002 /* AgentSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001800000001 /* AgentSettings.swift */; };
+		D15B00012F00001900000002 /* ClaudeLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001900000001 /* ClaudeLogo.swift */; };
+		D15B00012F00002000000002 /* SwipeAway.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002000000001 /* SwipeAway.swift */; };
+		D15B00012F00000100000002 /* ExternalDisplayManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000100000001 /* ExternalDisplayManager.swift */; };
+		D15B00012F00000600000002 /* AmphetamineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000600000001 /* AmphetamineManager.swift */; };
 		B1F747F92EC7E94000F841DB /* LottieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F747F82EC7E94000F841DB /* LottieView.swift */; };
 		B1FEB4992C7686630066EBBC /* PanGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FEB4982C7686630066EBBC /* PanGesture.swift */; };
 		F38DE6482D8243E7008B5C6D /* BatteryActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */; };
@@ -213,6 +238,7 @@
 		1163988C2DF5CAB40052E6AF /* EventModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventModel.swift; sourceTree = "<group>"; };
 		1163988E2DF5CC870052E6AF /* CalendarModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarModel.swift; sourceTree = "<group>"; };
 		116398952DF5D6C00052E6AF /* CalendarServiceProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarServiceProviding.swift; sourceTree = "<group>"; };
+		D15B00012F00000300000001 /* GoogleSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSession.swift; sourceTree = "<group>"; };
 		118D1FD02E98FF5F00A2FF63 /* SharingStateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingStateManager.swift; sourceTree = "<group>"; };
 		118EBE242E92DCCB00D54B5A /* AssociatedObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssociatedObject.swift; sourceTree = "<group>"; };
 		118EBE262E92DE7400D54B5A /* NSMenu+AssociatedObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSMenu+AssociatedObject.swift"; sourceTree = "<group>"; };
@@ -226,6 +252,7 @@
 		11A45C782E34E63100CEB175 /* MediaChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaChecker.swift; sourceTree = "<group>"; };
 		11C5E3112DFE85970065821E /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		11C5E3152DFE88510065821E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D15B00012F00000500000001 /* CalendarSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarSettings.swift; sourceTree = "<group>"; };
 		11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoringViewCoordinator.swift; sourceTree = "<group>"; };
 		11CFC65A2E097E9D00748C80 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		11CFC65E2E097F2100748C80 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -253,6 +280,7 @@
 		14A7E5872C64A89C008C1BE9 /* HelloAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelloAnimation.swift; sourceTree = "<group>"; };
 		14A7E5962C65FD31008C1BE9 /* boring.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = boring.m4a; sourceTree = "<group>"; };
 		14C08BB52C8DE42D000F8AA0 /* CalendarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarManager.swift; sourceTree = "<group>"; };
+		D15B00012F00000400000001 /* GoogleCalendarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarManager.swift; sourceTree = "<group>"; };
 		14C08BB82C8DE4B1000F8AA0 /* BoringCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoringCalendar.swift; sourceTree = "<group>"; };
 		14C08BC02C8E03AD000F8AA0 /* NSImage+Extensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSImage+Extensions.swift"; sourceTree = "<group>"; };
 		14CEF4122C5CAED300855D72 /* boringNotch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = boringNotch.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -306,6 +334,28 @@
 		B1D365CF2C6A9A6C0047BDBC /* SystemEventIndicatorModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemEventIndicatorModifier.swift; sourceTree = "<group>"; };
 		B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoftwareUpdater.swift; sourceTree = "<group>"; };
 		B1F0A0012E60000100000001 /* BrightnessManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessManager.swift; sourceTree = "<group>"; };
+		D15B00012F00000200000001 /* DisplayBrightnessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DisplayBrightnessView.swift; path = components/Display/DisplayBrightnessView.swift; sourceTree = "<group>"; };
+		D15B00012F00000700000001 /* AwakeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AwakeView.swift; path = components/Display/AwakeView.swift; sourceTree = "<group>"; };
+		D15B00012F00000800000001 /* WindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowManager.swift; path = managers/WindowManager.swift; sourceTree = "<group>"; };
+		D15B00012F00001100000001 /* DictationMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationMonitor.swift; path = managers/DictationMonitor.swift; sourceTree = "<group>"; };
+		D15B00012F00000900000001 /* AccessibilityStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AccessibilityStatus.swift; path = managers/AccessibilityStatus.swift; sourceTree = "<group>"; };
+		D15B00012F00000A00000001 /* SpotifyLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SpotifyLibrary.swift; path = managers/SpotifyLibrary.swift; sourceTree = "<group>"; };
+		D15B00012F00000B00000001 /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Motion.swift; path = animations/Motion.swift; sourceTree = "<group>"; };
+		D15B00012F00000D00000001 /* PlaylistPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlaylistPicker.swift; path = components/Music/PlaylistPicker.swift; sourceTree = "<group>"; };
+		D15B00012F00000E00000001 /* WindowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowCard.swift; path = components/Windows/WindowCard.swift; sourceTree = "<group>"; };
+		D15B00012F00000F00000001 /* WindowOverlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowOverlays.swift; path = components/Windows/WindowOverlays.swift; sourceTree = "<group>"; };
+		D15B00012F00001000000001 /* WindowsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowsView.swift; path = components/Windows/WindowsView.swift; sourceTree = "<group>"; };
+		D15B00012F00001200000001 /* DictationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationView.swift; path = components/Dictation/DictationView.swift; sourceTree = "<group>"; };
+		D15B00012F00001300000001 /* CalendarTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CalendarTabView.swift; path = components/Calendar/CalendarTabView.swift; sourceTree = "<group>"; };
+		D15B00012F00001400000001 /* AgentMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentMonitor.swift; path = managers/AgentMonitor.swift; sourceTree = "<group>"; };
+		D15B00012F00001500000001 /* PanelButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PanelButtons.swift; path = components/PanelButtons.swift; sourceTree = "<group>"; };
+		D15B00012F00001600000001 /* AgentAlertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentAlertView.swift; path = components/Agents/AgentAlertView.swift; sourceTree = "<group>"; };
+		D15B00012F00001700000001 /* AgentsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentsTabView.swift; path = components/Agents/AgentsTabView.swift; sourceTree = "<group>"; };
+		D15B00012F00001800000001 /* AgentSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentSettings.swift; path = components/Agents/AgentSettings.swift; sourceTree = "<group>"; };
+		D15B00012F00001900000001 /* ClaudeLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ClaudeLogo.swift; path = components/Agents/ClaudeLogo.swift; sourceTree = "<group>"; };
+		D15B00012F00002000000001 /* SwipeAway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SwipeAway.swift; path = extensions/SwipeAway.swift; sourceTree = "<group>"; };
+		D15B00012F00000100000001 /* ExternalDisplayManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDisplayManager.swift; sourceTree = "<group>"; };
+		D15B00012F00000600000001 /* AmphetamineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmphetamineManager.swift; sourceTree = "<group>"; };
 		B1F747F82EC7E94000F841DB /* LottieView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LottieView.swift; sourceTree = "<group>"; };
 		B1FEB4982C7686630066EBBC /* PanGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanGesture.swift; sourceTree = "<group>"; };
 		F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryActivityManager.swift; sourceTree = "<group>"; };
@@ -439,6 +489,7 @@
 			isa = PBXGroup;
 			children = (
 				116398952DF5D6C00052E6AF /* CalendarServiceProviding.swift */,
+				D15B00012F00000300000001 /* GoogleSession.swift */,
 			);
 			path = Providers;
 			sourceTree = "<group>";
@@ -516,7 +567,10 @@
 				147163992C5D35FF0068B555 /* MusicManager.swift */,
 				149E0B962C737D00006418B1 /* WebcamManager.swift */,
 				14C08BB52C8DE42D000F8AA0 /* CalendarManager.swift */,
+				D15B00012F00000400000001 /* GoogleCalendarManager.swift */,
 				B1F0A0012E60000100000001 /* BrightnessManager.swift */,
+				D15B00012F00000100000001 /* ExternalDisplayManager.swift */,
+				D15B00012F00000600000001 /* AmphetamineManager.swift */,
 				59D8C23B2E589FAA00147B33 /* VolumeManager.swift */,
 			);
 			path = managers;
@@ -577,6 +631,26 @@
 				1471639B2C5D362F0068B555 /* components */,
 				14CEF4152C5CAED300855D72 /* boringNotchApp.swift */,
 				14CEF4172C5CAED300855D72 /* ContentView.swift */,
+				D15B00012F00000200000001 /* DisplayBrightnessView.swift */,
+				D15B00012F00000700000001 /* AwakeView.swift */,
+				D15B00012F00000800000001 /* WindowManager.swift */,
+				D15B00012F00001100000001 /* DictationMonitor.swift */,
+				D15B00012F00000900000001 /* AccessibilityStatus.swift */,
+				D15B00012F00000A00000001 /* SpotifyLibrary.swift */,
+				D15B00012F00000B00000001 /* Motion.swift */,
+				D15B00012F00000D00000001 /* PlaylistPicker.swift */,
+				D15B00012F00000E00000001 /* WindowCard.swift */,
+				D15B00012F00000F00000001 /* WindowOverlays.swift */,
+				D15B00012F00001000000001 /* WindowsView.swift */,
+				D15B00012F00001200000001 /* DictationView.swift */,
+				D15B00012F00001300000001 /* CalendarTabView.swift */,
+				D15B00012F00001400000001 /* AgentMonitor.swift */,
+				D15B00012F00001500000001 /* PanelButtons.swift */,
+				D15B00012F00001600000001 /* AgentAlertView.swift */,
+				D15B00012F00001700000001 /* AgentsTabView.swift */,
+				D15B00012F00001800000001 /* AgentSettings.swift */,
+				D15B00012F00001900000001 /* ClaudeLogo.swift */,
+				D15B00012F00002000000001 /* SwipeAway.swift */,
 				B17266E02C6532560031BA0D /* Localizable.xcstrings */,
 				14CEF4192C5CAED400855D72 /* Assets.xcassets */,
 				14A7E5962C65FD31008C1BE9 /* boring.m4a */,
@@ -728,6 +802,7 @@
 			children = (
 				11F748832ECB27DC00F841DB /* MusicSlotConfigurationView.swift */,
 				11C5E3152DFE88510065821E /* SettingsView.swift */,
+				D15B00012F00000500000001 /* CalendarSettings.swift */,
 				11C5E3112DFE85970065821E /* SettingsWindowController.swift */,
 				B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */,
 				B1B112902C6A572100093D8F /* EditPanelView.swift */,
@@ -935,6 +1010,7 @@
 				1194E9402EACC652009C82D6 /* Color+AccentColor.swift in Sources */,
 				B141C2412CA5F53F00AC8CC8 /* SparkleView.swift in Sources */,
 				116398962DF5D6C00052E6AF /* CalendarServiceProviding.swift in Sources */,
+				D15B00012F00000300000002 /* GoogleSession.swift in Sources */,
 				59D8C23C2E589FAA00147B33 /* VolumeManager.swift in Sources */,
 				1163988D2DF5CAB40052E6AF /* EventModel.swift in Sources */,
 				14D570B92C5E98A20011E668 /* drop.swift in Sources */,
@@ -982,10 +1058,12 @@
 				14D570C62C5F38210011E668 /* BoringHeader.swift in Sources */,
 				B17266E32C65F7FB0031BA0D /* WhatsNewView.swift in Sources */,
 				14C08BB62C8DE42D000F8AA0 /* CalendarManager.swift in Sources */,
+				D15B00012F00000400000002 /* GoogleCalendarManager.swift in Sources */,
 				14D570CD2C5F4BB70011E668 /* BoringBattery.swift in Sources */,
 				B10F84A32C6C9596009F3026 /* TestView.swift in Sources */,
 				1443E7F32C609DCE0027C1FC /* matters.swift in Sources */,
 				11C5E3162DFE88510065821E /* SettingsView.swift in Sources */,
+				D15B00012F00000500000002 /* CalendarSettings.swift in Sources */,
 				14D570D52C5F710B0011E668 /* constants.swift in Sources */,
 				1153BD932D986E4300979FB0 /* AppleMusicController.swift in Sources */,
 				11C5E3132DFE85970065821E /* SettingsWindowController.swift in Sources */,
@@ -1028,6 +1106,28 @@
 				1100290C2E847E2800035A57 /* NSItemProvider+LoadHelpers.swift in Sources */,
 				11CFC6632E09918400748C80 /* MusicControllerSelectionView.swift in Sources */,
 				B1F0A0022E60000100000001 /* BrightnessManager.swift in Sources */,
+				D15B00012F00000200000002 /* DisplayBrightnessView.swift in Sources */,
+				D15B00012F00000700000002 /* AwakeView.swift in Sources */,
+				D15B00012F00000800000002 /* WindowManager.swift in Sources */,
+				D15B00012F00001100000002 /* DictationMonitor.swift in Sources */,
+				D15B00012F00000900000002 /* AccessibilityStatus.swift in Sources */,
+				D15B00012F00000A00000002 /* SpotifyLibrary.swift in Sources */,
+				D15B00012F00000B00000002 /* Motion.swift in Sources */,
+				D15B00012F00000D00000002 /* PlaylistPicker.swift in Sources */,
+				D15B00012F00000E00000002 /* WindowCard.swift in Sources */,
+				D15B00012F00000F00000002 /* WindowOverlays.swift in Sources */,
+				D15B00012F00001000000002 /* WindowsView.swift in Sources */,
+				D15B00012F00001200000002 /* DictationView.swift in Sources */,
+				D15B00012F00001300000002 /* CalendarTabView.swift in Sources */,
+				D15B00012F00001400000002 /* AgentMonitor.swift in Sources */,
+				D15B00012F00001500000002 /* PanelButtons.swift in Sources */,
+				D15B00012F00001600000002 /* AgentAlertView.swift in Sources */,
+				D15B00012F00001700000002 /* AgentsTabView.swift in Sources */,
+				D15B00012F00001800000002 /* AgentSettings.swift in Sources */,
+				D15B00012F00001900000002 /* ClaudeLogo.swift in Sources */,
+				D15B00012F00002000000002 /* SwipeAway.swift in Sources */,
+				D15B00012F00000100000002 /* ExternalDisplayManager.swift in Sources */,
+				D15B00012F00000600000002 /* AmphetamineManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1246,9 +1346,10 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This app uses AppleEvents to control music";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This lets the notch control Spotify, Music and Amphetamine.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This app uses the calendar to display your calendar events";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to display a live camera view";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The notch shows how loud you are while you dictate. Nothing is recorded.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSRemindersUsageDescription = "This app uses Reminders to display your scheduled reminder in the calendar";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1299,9 +1400,10 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This app uses AppleEvents to control music";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This lets the notch control Spotify, Music and Amphetamine.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This app uses the calendar to display your calendar events";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to display a live camera view";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The notch shows how loud you are while you dictate. Nothing is recorded.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSRemindersUsageDescription = "This app uses Reminders to display your scheduled reminder in the calendar";
 				LD_RUNPATH_SEARCH_PATHS = (

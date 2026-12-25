@@ -92,14 +92,17 @@ struct ShelfView: View {
                         .font(.system(.title3, design: .rounded))
                         .fontWeight(.medium)
                 }
+                .transition(.blurReplace)
             } else {
                 ScrollView(.horizontal) {
                     HStack(spacing: spacing) {
                         ForEach(tvm.items) { item in
                             ShelfItemView(item: item)
                                 .environmentObject(quickLookService)
+                                .transition(.scale(scale: 0.7).combined(with: .opacity))
                         }
                     }
+                    .animation(Motion.tab, value: tvm.items.map(\.id))
                 }
                 .padding(-spacing)
                 .scrollIndicators(.never)
@@ -108,6 +111,7 @@ struct ShelfView: View {
                 }
             }
         }
+        .animation(Motion.tab, value: tvm.isEmpty)
         .onAppear {
             ShelfStateViewModel.shared.cleanupInvalidItems()
         }

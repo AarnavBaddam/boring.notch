@@ -13,10 +13,13 @@ struct BoringHeader: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var tvm = ShelfStateViewModel.shared
+    @ObservedObject private var dictation = DictationMonitor.shared
+    @Default(.dictationInNotch) private var dictationInNotch
+
     var body: some View {
         HStack(spacing: 0) {
             HStack {
-                if (!tvm.isEmpty || coordinator.alwaysShowTabs) && Defaults[.boringShelf] {
+                if coordinator.alwaysShowTabs || (!tvm.isEmpty && Defaults[.boringShelf]) {
                     TabSelectionView()
                 } else if vm.notchState == .open {
                     EmptyView()
@@ -39,36 +42,25 @@ struct BoringHeader: View {
             HStack(spacing: 4) {
                 if vm.notchState == .open {
                     if Defaults[.showMirror] {
-                        Button(action: {
+                        HeaderButton(symbol: "web.camera", label: "Camera") {
                             vm.toggleCameraPreview()
-                        }) {
-                            Capsule()
-                                .fill(.black)
-                                .frame(width: 30, height: 30)
-                                .overlay {
-                                    Image(systemName: "web.camera")
-                                        .foregroundColor(.white)
-                                        .padding()
-                                        .imageScale(.medium)
-                                }
                         }
-                        .buttonStyle(PlainButtonStyle())
+                    }
+                    // What a click on OpenWhispr's circle does, and its menu.
+                    if dictationInNotch && dictation.isReachable {
+                        HeaderButton(symbol: "mic.fill", label: dictation.shortcut.map { "Dictate (\($0))" } ?? "Dictate") {
+                            dictation.begin()
+                        }
+                        .contextMenu {
+                            Button("Start dictation", action: dictation.begin)
+                            Button("Ask assistant", action: dictation.askAssistant)
+                            Button("Start meeting recording", action: dictation.startMeeting)
+                        }
                     }
                     if Defaults[.settingsIconInNotch] {
-                        Button(action: {
+                        HeaderButton(symbol: "gear", label: "Settings", turn: 60) {
                             SettingsWindowController.shared.showWindow()
-                        }) {
-                            Capsule()
-                                .fill(.black)
-                                .frame(width: 30, height: 30)
-                                .overlay {
-                                    Image(systemName: "gear")
-                                        .foregroundColor(.white)
-                                        .padding()
-                                        .imageScale(.medium)
-                                }
                         }
-                        .buttonStyle(PlainButtonStyle())
                     }
                     if Defaults[.showBatteryIndicator] {
                         BoringBatteryView(
@@ -92,6 +84,33 @@ struct BoringHeader: View {
         }
         .foregroundColor(.gray)
         .environmentObject(vm)
+    }
+}
+
+private struct HeaderButton: View {
+    let symbol: String
+    let label: String
+    /// How far the symbol turns while the pointer is over it.
+    var turn: Double = 0
+    let action: () -> Void
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .imageScale(.medium)
+                .foregroundStyle(.white)
+                .rotationEffect(.degrees(isHovering && !Motion.isReduced ? turn : 0))
+                .scaleEffect(isHovering ? 1.08 : 1)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(.white.opacity(isHovering ? 0.12 : 0)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.pressable(0.86))
+        .onHover { isHovering = $0 }
+        .animation(Motion.hover, value: isHovering)
+        .help(label)
+        .accessibilityLabel(label)
     }
 }
 

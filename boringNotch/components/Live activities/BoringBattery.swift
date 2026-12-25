@@ -79,8 +79,8 @@ struct BatteryView: View {
 struct ScaleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(.easeInOut(duration: 0.2), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.92 : 1.0)
+            .animation(configuration.isPressed ? Motion.press : Motion.release, value: configuration.isPressed)
     }
 }
 
@@ -150,7 +150,7 @@ struct BatteryMenuView: View {
                     .fontWeight(.regular)
             }
             .frame(maxWidth: .infinity)
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable(0.97))
             .padding(.vertical, 8)
         }
         .padding()
@@ -188,7 +188,7 @@ struct BoringBatteryView: View {
 
     var body: some View {
         Button(action: {
-            withAnimation {
+            withAnimation(Motion.quick) {
                 showPopupMenu.toggle()
             }
         }) {
@@ -197,6 +197,7 @@ struct BoringBatteryView: View {
                     Text("\(Int32(levelBattery))%")
                         .font(.callout)
                         .foregroundStyle(.white)
+                        .contentTransition(.numericText(value: Double(levelBattery)))
                 }
                 BatteryView(
                     levelBattery: levelBattery,
@@ -248,7 +249,7 @@ struct BoringBatteryView: View {
         hideTask = Task {
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
-            await MainActor.run { withAnimation { showPopupMenu = false } }
+            await MainActor.run { withAnimation(Motion.quick) { showPopupMenu = false } }
         }
     }
 }

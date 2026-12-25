@@ -53,3 +53,6 @@ build/
 *.xcarchive
 *.dSYM
 
+
+# The compiled parts of the official release that Configuration/local-build needs: copy them from there
+Configuration/local-build/base/
