@@ -1,5 +1,7 @@
 # Security Policy
 
+This is a fork of Boring Notch. For a problem in what it adds (the brief, mail, limits, Codex, dictation, staying awake), [open an issue here](https://github.com/AarnavBaddam/boring.notch/issues), leave the details out and ask for a private way to send them. Problems in Boring Notch itself go to its makers, as follows.
+
 ## Reporting a Vulnerability
 
 The Bored Team and community take security bugs in Boring Notch seriously. We appreciate your efforts to responsibly disclose your findings, and will make every effort to acknowledge your contributions.
