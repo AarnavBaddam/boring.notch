@@ -85,7 +85,7 @@ There is no account, no tracking and no server behind this app.
 
 ## Build it
 
-You need Xcode 26 or later.
+You need Xcode 27 or later.
 
 ```bash
 git clone https://github.com/AarnavBaddam/boring.notch.git

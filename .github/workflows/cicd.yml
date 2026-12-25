@@ -21,10 +21,10 @@ jobs:
         platform:
           - macOS
         xcode:
-          - ^26
+          - ^27
         scheme:
           - boringNotch
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
     - name: Code Checkout
       uses: actions/checkout@v2
