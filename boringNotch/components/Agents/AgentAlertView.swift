@@ -2,7 +2,7 @@
 //  AgentAlertView.swift
 //  boringNotch
 //
-//  What Claude Code needs from the user: a line under the closed notch, and everything to answer it under the pointer.
+//  What Claude Code or Codex needs from the user: a line under the closed notch, and everything to answer it under the pointer.
 //
 
 import Defaults
@@ -29,7 +29,7 @@ struct AgentBadge: View {
                         } animation: { $0 ? .easeOut(duration: 1.3) : nil }
                 }
             }
-            .accessibilityLabel(count == 1 ? "Claude needs you" : "\(count) agents need you")
+            .accessibilityLabel(count == 1 ? "An agent needs you" : "\(count) agents need you")
     }
 }
 
@@ -41,7 +41,7 @@ struct AgentActivity: View {
     var body: some View {
         let side = max(0, vm.effectiveClosedNotchHeight - 12)
         HStack {
-            AgentStar(isLocalModel: agents.current?.isLocalModel == true)
+            AgentStar(kind: agents.current?.kind ?? .claude)
                 .frame(width: side, height: side)
             Rectangle()
                 .fill(.black)
@@ -154,13 +154,13 @@ struct AgentCard: View {
             if let onBack {
                 PanelButton(symbol: "chevron.left", label: "Back to all agents", size: 24, action: onBack)
             } else {
-                AgentStar(isLocalModel: alert.isLocalModel, size: 14)
+                AgentStar(kind: alert.kind, size: 14)
             }
             Text(alert.name)
                 .font(.system(size: 12, weight: .semibold))
                 .lineLimit(1)
                 .layoutPriority(1)
-            Text(alert.isLocalModel ? "Local model" : alert.folder.shortPath)
+            Text(alert.kind == .localModel ? "Local model" : alert.folder.shortPath)
                 .font(.system(size: 11))
                 .foregroundStyle(.white.opacity(0.5))
                 .lineLimit(1)
@@ -173,7 +173,7 @@ struct AgentCard: View {
             }
             PanelButton(symbol: "arrow.up.forward", label: "Open this session", size: 24, action: open)
             if onBack == nil {
-                PanelButton(symbol: "xmark", label: "Later", size: 24) { agents.postpone(alert) }
+                PanelButton(symbol: "xmark", label: alert.kind == .codex ? "Answer in Codex instead" : "Later", size: 24) { agents.postpone(alert) }
             }
         }
     }
@@ -186,7 +186,7 @@ struct AgentCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 if !agents.isConnected {
-                    CapsuleButton(title: "Answer from here…", height: 30) { SettingsWindowController.shared.showWindow(page: "Claude Code") }
+                    CapsuleButton(title: "Answer from here…", height: 30) { SettingsWindowController.shared.showWindow(page: "Agents") }
                         .help("Connects Claude Code, so you can answer in the notch")
                 }
                 Spacer(minLength: 0)
@@ -259,7 +259,7 @@ private struct PermissionForm: View {
 
     @ViewBuilder private var buttons: some View {
         if isReplying {
-            ReplyField(prompt: isPlan ? "What should change?" : "What should Claude do instead?") {
+            ReplyField(prompt: isPlan ? "What should change?" : "What should \(request.kind.name) do instead?") {
                 agents.deny(request, saying: $0)
             } onCancel: {
                 withAnimation(Motion.tab) { isReplying = false }
@@ -268,7 +268,7 @@ private struct PermissionForm: View {
         } else {
             HStack(spacing: 8) {
                 CapsuleButton(title: isPlan ? "Keep planning" : "Deny", height: 30) { agents.deny(request) }
-                PanelButton(symbol: "text.bubble", label: isPlan ? "Tell Claude what to change" : "Deny, and tell Claude what to do instead", size: 30) {
+                PanelButton(symbol: "text.bubble", label: isPlan ? "Tell Claude what to change" : "Deny, and tell \(request.kind.name) what to do instead", size: 30) {
                     withAnimation(Motion.tab) { (isReplying, showsAlways) = (true, false) }
                 }
                 Spacer(minLength: 0)

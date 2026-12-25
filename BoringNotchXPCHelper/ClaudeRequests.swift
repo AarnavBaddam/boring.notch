@@ -57,8 +57,9 @@ final class ClaudeRequests {
         socket.queue.async { [self] in
             guard let entry = pending.first(where: { $0.request.id == id }),
                   let data = try? JSONSerialization.data(withJSONObject: Self.output(answer, for: entry)) else { return reply(false) }
-            let isSent = entry.client.send(data)
+            let isSent = answer.isLeftToAgent || entry.client.send(data)
             entry.client.close()
+            if !answer.isLeftToAgent { CodexSessions.shared.settle(entry.request.sessionID) }
             reply(isSent)
         }
     }
@@ -86,13 +87,20 @@ final class ClaudeRequests {
     private func read(_ client: LocalSocket.Client) {
         // It comes in pieces. The last one ends the object.
         guard client.received.last(where: { !" \n\r\t".utf8.contains($0) }) == UInt8(ascii: "}"),
-              let input = (try? JSONSerialization.jsonObject(with: client.received)) as? [String: Any] else { return }
+              let message = (try? JSONSerialization.jsonObject(with: client.received)) as? [String: Any] else { return }
         client.received = Data()
+        let codex = message["codex"] as? [String: Any], input = codex ?? message
+        if let codex {
+            CodexSessions.shared.hear(codex, from: client.pid)
+            // Everything else only says what's going on.
+            guard codex["hook_event_name"] as? String == "PermissionRequest" else { return client.close() }
+        }
         let suggestions = (input["permission_suggestions"] as? [[String: Any]] ?? []).compactMap { entry in
             Self.words(for: entry).map { (entry: entry, words: $0) }
         }
-        guard let request = HelperClaudeRequest(input, suggestions: suggestions.map(\.words)) else { return client.close() }
-        pending.append(Pending(client: client, input: input, suggestions: suggestions.map(\.entry), request: request, transcript: Self.transcript(of: input)))
+        guard let request = HelperClaudeRequest(input, suggestions: suggestions.map(\.words), agent: codex == nil ? .claude : .codex) else { return client.close() }
+        pending.append(Pending(client: client, input: input, suggestions: suggestions.map(\.entry), request: request,
+                               transcript: codex == nil ? Self.transcript(of: input) : nil))
         changed()
         look()
     }
@@ -216,10 +224,11 @@ private extension HelperClaudeRequest {
     static let mostLines = 1000
     static let mostCharacters = 20_000
 
-    init?(_ input: [String: Any], suggestions: [String]) {
+    init?(_ input: [String: Any], suggestions: [String], agent: HelperAgent) {
         guard let tool = input["tool_name"] as? String, let session = input["session_id"] as? String else { return nil }
         let details = input["tool_input"] as? [String: Any] ?? [:]
-        let file = details["file_path"] as? String ?? details["notebook_path"] as? String
+        let patch = tool == "apply_patch" ? CodexPatch(details["command"] as? String ?? "") : nil
+        let file = details["file_path"] as? String ?? details["notebook_path"] as? String ?? (patch?.files.count == 1 ? patch?.files[0].path : nil)
         let isQuestion = tool == "AskUserQuestion", isPlan = tool == "ExitPlanMode"
         let change = Self.lines(tool, details), shown = Self.beginning(of: change)
         let lines = shown.count < change.count ? shown + [Line(text: "… and more", isAdded: nil)] : change
@@ -240,7 +249,8 @@ private extension HelperClaudeRequest {
             lines: lines,
             questions: isQuestion ? Self.questions(details) : [],
             plan: plan.map { String($0.prefix(Self.mostCharacters)) },
-            suggestions: suggestions
+            suggestions: suggestions,
+            agent: agent
         )
         if isQuestion && questions.isEmpty { return nil }
     }
@@ -280,6 +290,8 @@ private extension HelperClaudeRequest {
             return FileManager.default.fileExists(atPath: file ?? "") ? "Replaces the whole file" : "New file"
         case "Edit" where input["replace_all"] as? Bool == true:
             return "Everywhere in the file"
+        case "apply_patch":
+            return CodexPatch(input["command"] as? String ?? "").note
         case "WebFetch":
             return input["prompt"] as? String
         case _ where tool.hasPrefix("mcp__"):
@@ -316,6 +328,8 @@ private extension HelperClaudeRequest {
         case "Write", "NotebookEdit":
             let text = input["content"] as? String ?? input["new_source"] as? String ?? ""
             return text.textLines.map { Line(text: $0, isAdded: true) }
+        case "apply_patch":
+            return CodexPatch(input["command"] as? String ?? "").lines.map { Line(text: $0.text.showingHidden, isAdded: $0.isAdded) }
         default: return []
         }
     }

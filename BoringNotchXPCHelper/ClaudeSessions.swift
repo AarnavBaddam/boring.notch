@@ -285,7 +285,7 @@ enum ClaudeSessions {
         }
     }
 
-    private static func showWindow(of pid: pid_t, otherwise missing: String) -> String? {
+    static func showWindow(of pid: pid_t, otherwise missing: String) -> String? {
         for parent in ancestors(of: pid) {
             guard let app = NSRunningApplication(processIdentifier: parent), app.activationPolicy == .regular else { continue }
             if app.bundleIdentifier == "com.apple.Terminal", let terminal = process(pid)?.terminal { return showTab(terminal) }
@@ -303,7 +303,7 @@ enum ClaudeSessions {
                 Date(timeIntervalSince1970: Double(start.tv_sec) + Double(start.tv_usec) / 1_000_000))
     }
 
-    private static func ancestors(of pid: pid_t) -> [pid_t] {
+    static func ancestors(of pid: pid_t) -> [pid_t] {
         var found: [pid_t] = [], pid = pid
         while found.count < 16, let parent = process(pid)?.parent, parent > 1 {
             found.append(parent)

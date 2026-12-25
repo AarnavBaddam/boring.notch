@@ -29,8 +29,12 @@ struct CheckForUpdatesView: View {
     }
     
     var body: some View {
-        Button("Check for Updates…", action: updater.checkForUpdates)
-            .disabled(!checkForUpdatesViewModel.canCheckForUpdates)
+        if NewVersion.source != nil {
+            NewVersionButton()
+        } else {
+            Button("Check for Updates…", action: updater.checkForUpdates)
+                .disabled(!checkForUpdatesViewModel.canCheckForUpdates)
+        }
     }
 }
 
@@ -47,6 +51,14 @@ struct UpdaterSettingsView: View {
     }
     
     var body: some View {
+        if NewVersion.source != nil {
+            NewVersionSettings()
+        } else {
+            feed
+        }
+    }
+
+    private var feed: some View {
         Section {
             Toggle("Automatically check for updates", isOn: $automaticallyChecksForUpdates)
                 .onChange(of: automaticallyChecksForUpdates) { _, newValue in

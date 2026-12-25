@@ -63,19 +63,20 @@ struct ClaudeLogo: Shape {
     }()
 }
 
-/// The logo in the colour of whoever does the work: Claude or the local model. Its rays move while it works.
+/// The sign of whoever does the work: Claude's logo, in another colour for the local model, or Codex's prompt. It moves while they work.
 struct AgentStar: View {
     var isWorking = false
-    var isLocalModel = false
+    var kind = AgentKind.claude
     var size: CGFloat = 15
 
     var body: some View {
-        let color = isLocalModel ? Color.localModel : .claude
         Group {
-            if isWorking && !Motion.isReduced {
-                MovingLogo(color: NSColor(color))
+            if kind == .codex {
+                CodexSign(isWorking: isWorking)
+            } else if isWorking && !Motion.isReduced {
+                MovingLogo(color: NSColor(kind.color))
             } else {
-                ClaudeLogo().fill(color)
+                ClaudeLogo().fill(kind.color)
             }
         }
         .frame(width: size, height: size)

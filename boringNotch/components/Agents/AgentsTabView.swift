@@ -2,7 +2,7 @@
 //  AgentsTabView.swift
 //  boringNotch
 //
-//  The Claude Code tab: every session on this Mac, what it's doing, and a click to get there.
+//  The agents tab: every Claude Code and Codex session on this Mac, what it's doing, and a click to get there.
 //
 
 import Defaults
@@ -92,7 +92,7 @@ struct AgentsTabView: View {
                 if agents.hiddenCount > 0 {
                     showHidden.padding(.top, 3)
                 } else {
-                    Text("Sessions you open in Terminal or the Claude app show up here.").font(.caption).foregroundStyle(.gray)
+                    Text("Claude Code and Codex sessions show up here as soon as you start one.").font(.caption).foregroundStyle(.gray)
                 }
             }
             .multilineTextAlignment(.center)
@@ -115,26 +115,31 @@ private struct AgentSummary: View {
     let onReview: () -> Void
     @ObservedObject private var agents = AgentMonitor.shared
     @Default(.claudeAlerts) private var claudeAlerts
+    @Default(.showLimits) private var showLimits
 
+    private var asksToConnect: Bool { claudeAlerts && !agents.isConnected }
     private var working: Int { sessions.count { $0.state == .working && agents.questions[$0.id] == nil } }
     private var waiting: Int { sessions.count { $0.state == .waiting } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Claude Code")
+            Text("Agents")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.claude)
             Text("\(working)")
-                .font(.system(size: 46, weight: .semibold, design: .rounded))
+                .font(.system(size: 40, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .contentTransition(.numericText(value: Double(working)))
-                .frame(height: 48)
+                .frame(height: 42)
             Text(working == 1 ? "agent working" : "agents working")
                 .font(.caption)
                 .foregroundStyle(.gray)
             Spacer(minLength: 4)
             ZStack(alignment: .bottomLeading) { footer }
+            if showLimits && !asksToConnect && agents.problem == nil {
+                LimitBars().padding(.top, 8).transition(.blurReplace)
+            }
         }
         .lineLimit(1)
         .animation(Motion.value, value: working)
@@ -158,14 +163,14 @@ private struct AgentSummary: View {
         } else if !agents.questions.isEmpty {
             CapsuleButton(title: agents.alerts.count == 1 ? "1 needs you" : "\(agents.alerts.count) need you", symbol: "hand.raised.fill", isMain: true, action: onReview)
                 .transition(.blurReplace)
-        } else if claudeAlerts && !agents.isConnected {
+        } else if asksToConnect {
             VStack(alignment: .leading, spacing: 5) {
                 Text("Answer Claude from the notch")
                     .font(.caption2)
                     .foregroundStyle(.white.opacity(0.75))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                CapsuleButton(title: "Connect…", isMain: true) { SettingsWindowController.shared.showWindow(page: "Claude Code") }
+                CapsuleButton(title: "Connect…", isMain: true) { SettingsWindowController.shared.showWindow(page: "Agents") }
             }
             .transition(.blurReplace)
         } else if waiting > 0 {
@@ -207,7 +212,7 @@ private struct AgentRow: View {
     private var tint: Color {
         switch state {
         case .waiting: .orange
-        case .working: session.isLocalModel ? .localModel : .claude
+        case .working: session.kind.color
         case .idle: .white
         }
     }
@@ -267,7 +272,7 @@ private struct AgentRow: View {
         ZStack {
             switch state {
             case .working:
-                AgentStar(isWorking: true, isLocalModel: session.isLocalModel).transition(.blurReplace)
+                AgentStar(isWorking: true, kind: session.kind).transition(.blurReplace)
             case .waiting:
                 RaisedHand().transition(.blurReplace)
             case .idle:
@@ -282,7 +287,7 @@ private struct AgentRow: View {
         let folder = session.folder.shortPath == "~" ? nil : (session.folder as NSString).lastPathComponent
         // The name of a scratch folder says nothing.
         let known = folder.flatMap { $0 == session.name || $0.hasPrefix("scratch-") ? nil : $0 }
-        return [session.isLocalModel ? "Local model" : nil, session.place.title, known].compactMap { $0 }.joined(separator: " · ")
+        return [session.placeTitle, known].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var activity: String {
@@ -335,7 +340,7 @@ private struct AgentRow: View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(session.helpers.prefix(Self.mostHelpers)) { helper in
                 HStack(spacing: 6) {
-                    AgentStar(isWorking: true, isLocalModel: session.isLocalModel, size: 10)
+                    AgentStar(isWorking: true, kind: session.kind, size: 10)
                     Text(helper.title).foregroundStyle(.white.opacity(0.8)).layoutPriority(1)
                     Text(helper.activity).foregroundStyle(.white.opacity(0.5)).contentTransition(.opacity)
                 }

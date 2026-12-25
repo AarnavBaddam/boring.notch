@@ -1,191 +1,106 @@
-<h1 align="center">
-  <br>
-  <a href="http://thebored.name"><img src="https://framerusercontent.com/images/RFK4vs0kn8pRMuOO58JeyoemXA.png?scale-down-to=256" alt="Boring Notch" width="150"></a>
-  <br>
-  Boring Notch
-  <br>
-</h1>
+# Boring Notch Display
 
+A Mac notch app for the small things you would otherwise open a window for. It reads you the morning's news and mail, answers Claude Code and Codex, shows how much of your 5-hour and weekly limits is left, types what you say, keeps the Mac awake and dims the other monitor.
 
-<p align="center">
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/boring-notch"><img src="https://badges.crowdin.net/boring-notch/localized.svg"></a>
-  <img src="https://github.com/TheBoredTeam/boring.notch/actions/workflows/cicd.yml/badge.svg" alt="TheBoringNotch Build & Test" style="margin-right: 10px;" />
-  <a href="https://discord.gg/c8JXA7qrPm">
-    <img src="https://dcbadge.limes.pink/api/server/https://discord.gg/c8JXA7qrPm?style=flat" alt="Discord Badge" />
-  </a>
-  <a href="ttps://ko-fi.com/brandonhimpfen">
-    <img src="https://srv-cdn.himpfen.io/badges/kofi/kofi-flat.svg" alt="Ko-Fi" />
-  </a>
-</p>
+Free and open source, for macOS 14 and later, on Apple silicon and Intel.
 
-<!--Welcome to **Boring.Notch**, the coolest way to make your MacBook's notch the star of the show! Forget about those boring status bars—our notch turns into a dynamic music control center, complete with a snazzy visualizer and all the music controls you need. It's like having a mini concert right at the top of your screen! -->
+**[Download for Mac](https://github.com/AarnavBaddam/boring.notch/releases/latest/download/Boring-Notch-Display.dmg)** · **[Website](https://macnotch.web.app)**, where you can try the notch first · [All versions](https://github.com/AarnavBaddam/boring.notch/releases)
 
-Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch the star of the show! Say goodbye to boring status bars: with Boring Notch, your notch transforms into a dynamic music control center, complete with a vibrant visualizer and all the essential music controls you need. But that’s just the start! Boring Notch also offers calendar integration, a handy file shelf with AirDrop support, a complete MacOS HUD replacement and more!
+![The Brief tab in the open notch: a sunrise, a summary in three sentences, and the headlines under it](.github/pictures/brief.jpg)
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/2d5f69c1-6e7b-4bc2-a6f1-bb9e27cf88a8" alt="Demo GIF" />
-</p>
+## What it does
 
-<!--https://github.com/user-attachments/assets/19b87973-4b3a-4853-b532-7e82d1d6b040-->
----
-<!--## Table of Contents
-- [Installation](#installation)
-- [Usage](#usage)
-- [Roadmap](#-roadmap)
-- [Building from Source](#building-from-source)
-- [Contributing](#-contributing)
-- [Join our Discord Server](#join-our-discord-server)
-- [Star History](#star-history)
-- [Buy us a coffee!](#buy-us-a-coffee)
-- [Acknowledgments](#-acknowledgments)-->
+### A brief, morning and evening
 
-## Installation
+At 7:30, or as soon as you are back at your Mac, a line comes down from the notch: *Morning brief, 9 headlines, 2 mails to answer.* Open it and there are at most nine stories. What many papers report comes first, and the top three are told in a sentence each. Then it ends. You pick the topics, the times, whether there is an evening edition, and any site of your own.
 
-**System Requirements:**  
-- macOS **14 Sonoma** or later  
-- Apple Silicon or Intel Mac
+The mail page says what each unread message is about and marks the ones that wait for an answer. Newsletters are only counted. It reads Apple Mail or Gmail, changes nothing there, and is off until you turn it on.
 
----
-> [!IMPORTANT]
-> We don't have an Apple Developer account yet. The application will show a popup on first launch that the app is from an unidentified developer.
-> 1. Click **OK** to close the popup.
-> 2. Open **System Settings** > **Privacy & Security**.
-> 3. Scroll down and click **Open Anyway** next to the warning about the app.
-> 4. Confirm your choice if prompted.
->
-> You only need to do this once.
+![The mail page: each unread mail in one line, two of them marked "To answer"](.github/pictures/mail.jpg)
 
+### Claude Code and Codex
 
-### Option 1: Download and Install Manually
-<a href="https://github.com/TheBoredTeam/boring.notch/releases/latest/download/boringNotch.dmg" target="_self"><img width="200" src="https://github.com/user-attachments/assets/e3179be1-8416-4b8a-b417-743e1ecc67d6" alt="Download for macOS" /></a>
+When an agent stops to ask, the question drops out of the notch. You see the whole command, the change, the plan or the choices, and answer there. Its own window keeps working too, and the first answer counts. The Agents tab lists every session on the Mac with what it is doing right now, the ones on a local model included.
 
----
+| | |
+|---|---|
+| ![A question from Codex, open in the notch, with Deny and Allow](.github/pictures/question.jpg) | ![The Agents tab with three agents at work](.github/pictures/agents.jpg) |
 
-### Option 2: Install via Homebrew
+### Your limits
 
-You can also install the app using [Homebrew](https://brew.sh):
+Two rings in the notch show how much of the 5-hour and the weekly limit is used, one pair for Claude and one for Codex, with the time they reset. The notch tells you at 80 and at 95 percent, and again when you can go on.
+
+### Dictation
+
+Hold the right Option key and talk. The words show up under the camera while you speak and land wherever your cursor is. Press the key twice to keep your hands free, Escape to forget it. The recogniser is part of macOS 26 and later and runs on your Mac. It leaves out the "um"s and learns your names and terms.
+
+Do you already use superwhisper, Wispr Flow, Spokenly, OpenWhispr or another app? Connect it in Settings, and the notch starts and shows that one instead. An OpenAI-compatible speech server of your own works as well.
+
+![Dictating: the words appear under the camera](.github/pictures/dictation.jpg)
+
+### Stay awake
+
+For 15 minutes, for hours, until you say so, while a certain app is open, or for as long as your agents are working. The screen may sleep in the meantime, the lid may be closed, and it stops by itself when the battery gets low.
+
+### And the rest
+
+- A calendar with the whole week and a countdown to the next thing. Google accounts too.
+- The brightness of your other monitor, over its cable (DDC/CI).
+- Your Spotify playlists, without an account to connect.
+- Window previews when you point at the Dock, and ⌥ Tab through all windows.
+- It doesn't show up in your screenshots.
+- Everything Boring Notch already does: music, a shelf for files with AirDrop, battery, volume and brightness, a mirror.
+
+## Install it
+
+1. [Download the disk image](https://github.com/AarnavBaddam/boring.notch/releases/latest/download/Boring-Notch-Display.dmg), open it and drag the app into Applications.
+2. Open the app. macOS says it can't check it, because this build has no certificate from Apple. Click **Done**.
+3. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You do this once.
+
+If you would rather not, [build it yourself](#build-it): then your Mac doesn't ask.
+
+The first start shows you around. What you don't turn on doesn't ask for anything:
+
+| For | It needs |
+|---|---|
+| The brief | Nothing. The summaries need Apple Intelligence (macOS 26 or later), otherwise you get the headlines as they are. |
+| Mail | Apple Mail with your permission, or Gmail with an OAuth client ID you register yourself |
+| Claude Code, Codex | One hook in their settings. The app adds it when you press Connect and keeps a copy of the old file. Codex also asks you to trust it once, with `/hooks`. |
+| Dictation | Microphone and Accessibility, macOS 26 or later |
+| Calendar | Your calendars |
+| The other monitor | A monitor that takes brightness commands over its cable |
+| Dock previews, ⌥ Tab | Accessibility, and Screen Recording if you want pictures |
+| Staying awake with the lid closed | Your password, once |
+
+## What leaves your Mac
+
+There is no account, no tracking and no server behind this app.
+
+- Headlines come straight from the publishers' own feeds. The list is in [NewsFeeds.swift](boringNotch/managers/Brief/NewsFeeds.swift).
+- Summaries are written by Apple's model on your Mac. Mail is read there and sent nowhere.
+- Speech stays on your Mac, unless you connect another app or your own server.
+- For the limits, the notch asks the Claude Code and Codex programs on your Mac. It never sees your sign-ins.
+- Google Calendar and Gmail are asked directly, if you connect them. Spotify's site gives the names and covers of your playlists, and lrclib.net the lyrics, if you want them.
+- Once a day it asks GitHub whether there is a new version. It never installs one by itself.
+
+## Build it
+
+You need Xcode 26 or later.
 
 ```bash
-brew install --cask TheBoredTeam/boring-notch/boring-notch --no-quarantine
+git clone https://github.com/AarnavBaddam/boring.notch.git
+cd boring.notch
+Configuration/release/release.sh 3.0.0
 ```
 
-## Usage
+The app and a disk image end up in `build`. With `--mine` as the last argument it is built for your own Mac only, and new builds keep the permissions you gave the last one.
 
-- Launch the app, and voilà—your notch is now the coolest part of your screen.
-- Hover over the notch to see it expand and reveal all its secrets.
-- Use the controls to manage your music like a rockstar.
-- Click the star in your menu bar to customize your notch to your heart's content.
+For work on the code, open `boringNotch.xcodeproj` and press Run.
 
-## 📋 Roadmap
-- [x] Playback live activity 🎧
-- [x] Calendar integration 📆
-- [x] Reminders integration ☑️
-- [x] Mirror 📷
-- [x] Charging indicator and current percentage 🔋
-- [x] Customizable gesture control 👆🏻
-- [x] Shelf functionality with AirDrop 📚
-- [x] Notch sizing customization, finetuning on different display sizes 🖥️
-- [x] System HUD replacements (volume, brightness, backlight) 🎚️💡⌨️
-- [ ] Bluetooth Live Activity (connect/disconnect for bluetooth devices) 
-- [ ] Weather integration ⛅️
-- [ ] Customizable Layout options 🛠️
-- [ ] Lock Screen Widgets 🔒
-- [ ] Extension system 🧩
-- [ ] Notifications (under consideration) 🔔
-<!-- - [ ] Clipboard history manager 📌 `Extension` -->
-<!-- - [ ] Download indicator of different browsers (Safari, Chromium browsers, Firefox) 🌍 `Extension`-->
-<!-- - [ ] Customizable function buttons 🎛️ -->
-<!-- - [ ] App switcher 🪄 -->
+## Where it comes from
 
-<!-- ## 🧩 Extensions
-> [!NOTE]
-> We’re hard at work on some awesome extensions! Stay tuned, and we’ll keep you updated as soon as they’re released. -->
+This is a fork of **[Boring Notch](https://github.com/TheBoredTeam/boring.notch)** by TheBoredTeam, who made the notch open, the music, the shelf and much of what is under them. If you like this one, [give them a star](https://github.com/TheBoredTeam/boring.notch) or [a coffee](https://www.ko-fi.com/alexander5015). Problems with this build belong [here](https://github.com/AarnavBaddam/boring.notch/issues), not there.
 
-## Building from Source
+It keeps their licence, the [GPL-3.0](LICENSE). It also builds on [MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter), which reads what is playing, and [NotchDrop](https://github.com/Lakr233/NotchDrop), where the shelf began. Icons by [@maxtron95](https://github.com/maxtron95). The full list is in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
-### Prerequisites
-
-- **macOS 14 or later**: If you’re not on the latest macOS, we might need to send a search party.
-- **Xcode 16 or later**: This is where the magic happens, so make sure it’s up-to-date.
-
-### Installation
-
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/TheBoredTeam/boring.notch.git
-   cd boring.notch
-   ```
-
-2. **Open the Project in Xcode**:
-   ```bash
-   open boringNotch.xcodeproj
-   ```
-
-3. **Build and Run**:
-    - Click the "Run" button or press `Cmd + R`. Watch the magic unfold!
-
-## 🤝 Contributing
-
-We’re all about good vibes and awesome contributions! Here’s how you can join the fun:
-
-1. **Fork the Repo**: Click that shiny "Fork" button and make your own version.
-2. **Clone Your Fork**:
-   ```bash
-   git clone https://github.com/{your-name}/boring.notch.git
-   # Replace {your-name} with your GitHub username
-   ```
-3. **Make sure to use the `dev` branch as base.**
-4. **Create a New Branch**:
-   ```bash
-   git checkout -b feature/{your-feature-name}
-   # Replace {your-feature-name} with a descriptive and concise name for your branch
-   # It is best practice to use only alphanumeric characters, write words in lowercase
-   # and seperate words with a single hyphen
-   ```
-5. **Make Your Changes**: Add that feature or fix that bug.
-6. **Commit Your Changes**:
-   ```bash
-   git commit -m "insert descriptive message here"
-   ```
-7. **Push to Your Fork**:
-   ```bash
-   git push origin feature/{your-feature-name}
-   # Remember to replace {your-feature-name} with the name you chose
-   ```
-8. **Create a Pull Request**: Head to the original repository and click on "New Pull Request." Fill in the required details, **make sure the base branch is set to `dev`**, and submit your PR. Let’s see what you’ve got!
-
-## Join our Discord Server
-
-<a href="https://discord.gg/GvYcYpAKTu" target="_blank"><img src="https://iili.io/28m3GHv.png" alt="Join The Boring Server!" style="height: 60px !important;width: 217px !important;" ></a>
-
-## Star History
-
-<a href="https://www.star-history.com/#TheBoredTeam/boring.notch&Timeline">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
- </picture>
-</a>
-
-## Support us on Ko-fi!
-<!-- <a href="https://www.buymeacoffee.com/jfxh67wvfxq" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-red.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a> -->
-<a href="https://www.ko-fi.com/alexander5015" target="_blank"><img src="https://github.com/user-attachments/assets//a76175ef-7e93-475a-8b67-4922ba5964c2" alt="Support us on Ko-fi" style="height: 70px !important;width: 346px !important;" ></a>
-
-## 🎉 Acknowledgments
-
-We would like to express our gratitude to the authors and maintainers of the open-source projects that made this possible. 
-
-## Notable Projects
-- **[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter)** –  An open-source project that allowed us to use the Now Playing source in macOS 15.4+
-- **[NotchDrop](https://github.com/Lakr233/NotchDrop)** – An open-source project that has been instrumental in developing the first version of the "Shelf" feature in Boring Notch.
-
-For a full list of licenses and attributions, please see the [Third-Party Licenses](./THIRD_PARTY_LICENSES.md) file.
-
-### Icon credits: [@maxtron95](https://github.com/maxtron95)
-### Website credits: [@himanshhhhuv](https://github.com/himanshhhhuv)
-
-- **SwiftUI**: For making us look like coding wizards.
-- **You**: For being awesome and checking out **boring.notch**!
-
-
+Claude, Codex, Spotify, superwhisper, Wispr Flow and the others belong to their makers, who have nothing to do with this app. The news, mails and agents in the pictures are made up.

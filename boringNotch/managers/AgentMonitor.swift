@@ -2,7 +2,7 @@
 //  AgentMonitor.swift
 //  boringNotch
 //
-//  Claude Code's sessions on this Mac, and what they need from the user.
+//  Claude Code's and Codex's sessions on this Mac, and what they need from the user.
 //
 
 import Combine
@@ -19,7 +19,7 @@ final class AgentMonitor: ObservableObject {
         let sessionID: String
         let name: String
         let folder: String
-        let isLocalModel: Bool
+        let kind: AgentKind
         /// What the session says it waits for.
         let note: String
         /// Nil when it can only be settled in the session itself.
@@ -78,13 +78,15 @@ final class AgentMonitor: ObservableObject {
     }
     var reviewed: Alert? { reviewing.flatMap { id in alerts.first { $0.id == id } } }
     var isInstalled: Bool { !folders.isEmpty }
-    var isConnected: Bool { folders.allSatisfy(\.isConnected) }
+    var isConnected: Bool { folders.allSatisfy { $0.isConnected || $0.kind == .codex } }
+    /// The one that started last comes first.
+    var working: [HelperClaudeSession] { (shownSessions ?? []).filter { $0.state == .working && questions[$0.id] == nil } }
 
     // MARK: - Following Claude
 
     func start() {
         guard cancellables.isEmpty else { return }
-        Publishers.Merge(Defaults.publisher(.claudeAlerts), Defaults.publisher(.showAgentsTab))
+        Publishers.Merge3(Defaults.publisher(.claudeAlerts), Defaults.publisher(.showAgentsTab), Defaults.publisher(.showWorkingAgents))
             .receive(on: RunLoop.main)
             .sink { _ in MainActor.assumeIsolated { AgentMonitor.shared.update() } }
             .store(in: &cancellables)
@@ -111,7 +113,7 @@ final class AgentMonitor: ObservableObject {
             // Claude's own prompts go on alone.
             Task { await XPCHelperClient.shared.stopClaudeRequests() }
         }
-        if Defaults[.claudeAlerts] || watchers > 0 {
+        if Defaults[.claudeAlerts] || Defaults[.showWorkingAgents] || watchers > 0 {
             if sessionLoop == nil { sessionLoop = Task { await followSessions() } }
         } else {
             sessionLoop?.cancel()
@@ -158,7 +160,7 @@ final class AgentMonitor: ObservableObject {
             let session = sessions.first { $0.id == request.sessionID }
             guard session.map({ !hidden.contains($0.origin) }) ?? true else { return nil }
             return Alert(id: request.id, sessionID: request.sessionID, name: session?.name ?? (request.folder as NSString).lastPathComponent,
-                         folder: request.folder, isLocalModel: request.isLocalModel, note: "", request: request)
+                         folder: request.folder, kind: request.kind, note: "", request: request)
         }
         // What the hook doesn't pass on, or everything while it isn't there. It needs a moment, so give it one.
         for session in shownSessions where session.state == .waiting && !requests.contains(where: { $0.sessionID == session.id }) {
@@ -167,7 +169,7 @@ final class AgentMonitor: ObservableObject {
             // What had been waiting for long before the notch started isn't news. It's in the tab.
             guard age < 1800 || alerts.contains(where: { $0.id == id }) else { continue }
             new.append(Alert(id: id, sessionID: session.id, name: session.name,
-                             folder: session.folder, isLocalModel: session.isLocalModel, note: session.activity, request: nil))
+                             folder: session.folder, kind: session.kind, note: session.activity, request: nil))
         }
         guard new != alerts else { return }
         let isNews = new.contains { alert in !alerts.contains { $0.id == alert.id } }
@@ -207,7 +209,7 @@ final class AgentMonitor: ObservableObject {
         refreshAlerts()
         Task {
             guard await !XPCHelperClient.shared.answerClaudeRequest(request.id, with: answer) else { return }
-            show(Outcome(symbol: "clock.arrow.circlepath", text: "Already answered in Claude"))
+            show(Outcome(symbol: "clock.arrow.circlepath", text: "Already answered in \(request.kind.name)"))
         }
     }
 
@@ -237,6 +239,10 @@ final class AgentMonitor: ObservableObject {
 
     func postpone(_ alert: Alert) {
         isTyping = false
+        // Codex waits for the notch before it asks in its own window.
+        if alert.kind == .codex, let request = alert.request {
+            return send(HelperClaudeAnswer(isAllowed: false, isLeftToAgent: true), to: request, Outcome(symbol: "arrow.up.forward.circle.fill", text: "Codex asks you itself"))
+        }
         withAnimation(Motion.close) { _ = postponed.insert(alert.id) }
     }
 
@@ -319,6 +325,7 @@ extension HelperClaudeRequest {
         case "Monitor": return "wants to watch a command"
         case "Edit", "MultiEdit", "NotebookEdit": return "wants to change \(name)"
         case "Write": return note == "New file" ? "wants to create \(name)" : "wants to replace \(name)"
+        case "apply_patch": return file == nil ? "wants to change files" : note == "New file" ? "wants to create \(name)" : "wants to change \(name)"
         case "Read": return "wants to read \(name)"
         case "WebFetch": return "wants to open a web page"
         case "WebSearch": return "wants to search the web"

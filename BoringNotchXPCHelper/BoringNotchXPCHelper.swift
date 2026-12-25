@@ -186,6 +186,20 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         OpenWhisprPage.shared.show { OpenWhisprCircle.shared.setHidden(false, done: reply) }
     }
 
+    // MARK: - Typing and the lid
+
+    @objc func insertText(_ text: String, with reply: @escaping (Bool) -> Void) {
+        TextInsertion.insert(text, reply: reply)
+    }
+
+    @objc func pressKeys(_ key: Int, modifiers: UInt64, with reply: @escaping (Bool) -> Void) {
+        reply(TextInsertion.press(CGKeyCode(key), CGEventFlags(rawValue: modifiers)))
+    }
+
+    @objc func setLidSleepAllowed(_ isAllowed: Bool, with reply: @escaping (Bool) -> Void) {
+        LidSleep.shared.set(allowed: isAllowed, reply: reply)
+    }
+
     // MARK: - Claude Code
 
     @objc func claudeRequests(after version: Int, with reply: @escaping (Data?) -> Void) {
@@ -202,19 +216,23 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
     }
 
     @objc func claudeFolders(with reply: @escaping (Data?) -> Void) {
-        reply(try? JSONEncoder().encode(ClaudeSettings.folders))
+        reply(try? JSONEncoder().encode(AgentSessions.folders))
     }
 
     @objc func connectClaude(_ folder: String, isOn: Bool, with reply: @escaping (String?) -> Void) {
-        reply(ClaudeSettings.connect(folder, isOn: isOn))
+        reply(AgentSessions.connect(folder, isOn: isOn))
     }
 
     @objc func claudeSessions(withActivity: Bool, with reply: @escaping (Data?) -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async { reply(try? JSONEncoder().encode(ClaudeSessions.list(withActivity: withActivity))) }
+        DispatchQueue.global(qos: .userInitiated).async { reply(try? JSONEncoder().encode(AgentSessions.list(withActivity: withActivity))) }
     }
 
     @objc func openClaudeSession(_ id: String, with reply: @escaping (String?) -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async { reply(ClaudeSessions.open(id)) }
+        DispatchQueue.global(qos: .userInitiated).async { reply(AgentSessions.open(id)) }
+    }
+
+    @objc func agentLimits(with reply: @escaping (Data?) -> Void) {
+        AgentLimits.read { reply(try? JSONEncoder().encode($0)) }
     }
 
     // MARK: - Spotify

@@ -438,6 +438,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         WindowOverlays.shared.start()
         DictationMonitor.shared.start()
         AgentMonitor.shared.start()
+        LimitsMonitor.shared.start()
+        BriefMonitor.shared.start()
+        NewVersion.shared.start()
         saveSettingsPromptly()
 
         previousScreens = NSScreen.screens

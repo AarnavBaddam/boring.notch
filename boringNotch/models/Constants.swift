@@ -196,7 +196,7 @@ extension Defaults.Keys {
     static let spotifyPlaylists = Key<[SpotifyPlaylist]>("spotifyPlaylists", default: [])
     static let spotifyAdded = Key<[SpotifyPlaylist]>("spotifyAdded", default: [])
     
-    // MARK: Amphetamine
+    // MARK: Stay awake
     static let showAwakeTab = Key<Bool>("showAwakeTab", default: true)
     static let showHomeAwakeButtons = Key<Bool>("showHomeAwakeButtons", default: true)
     

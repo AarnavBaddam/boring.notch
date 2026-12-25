@@ -474,7 +474,6 @@ struct NotchHomeView: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
-    @ObservedObject private var amphetamine = AmphetamineManager.shared
     @Default(.showHomeBrightnessSlider) private var showHomeBrightnessSlider
     @Default(.showHomeAwakeButtons) private var showHomeAwakeButtons
     @Default(.showPlaylistButton) private var showPlaylistButton
@@ -530,7 +529,7 @@ struct NotchHomeView: View {
         }
         .animation(Motion.tab, value: shouldShowCamera)
         .safeAreaInset(edge: .bottom, spacing: 8) {
-            if showHomeAwakeButtons && amphetamine.isInstalled {
+            if showHomeAwakeButtons {
                 HomeAwakeButtons().cascade(3)
             }
         }

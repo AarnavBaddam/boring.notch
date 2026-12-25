@@ -22,7 +22,7 @@ enum GoogleError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .cancelled: "Sign-in was cancelled."
-        case .denied: "Google sign-in finished without permission to see your calendars. Sign in again and allow calendar access."
+        case .denied: "Google sign-in finished without the permission the notch asked for. Sign in again and leave its box ticked."
         case .signInExpired: "Google needs you to sign in again."
         case .calendarAPIDisabled: "You're signed in, but the Google Calendar API isn't turned on for your Google project yet."
         case .offline: "Can't reach Google right now."
@@ -50,9 +50,11 @@ struct GoogleClient: Equatable {
 
 /// One sign-in attempt: the values that tie Google's answer to our question.
 struct GoogleSignInRequest {
-    static let scope = "https://www.googleapis.com/auth/calendar.readonly"
+    static let calendar = "https://www.googleapis.com/auth/calendar.readonly"
+    static let mail = "https://www.googleapis.com/auth/gmail.readonly"
 
     let client: GoogleClient
+    var scope = Self.calendar
     let verifier = Self.randomToken()
     let state = Self.randomToken()
 
@@ -62,7 +64,7 @@ struct GoogleSignInRequest {
             URLQueryItem(name: "client_id", value: client.id),
             URLQueryItem(name: "redirect_uri", value: client.redirectURI),
             URLQueryItem(name: "response_type", value: "code"),
-            URLQueryItem(name: "scope", value: Self.scope),
+            URLQueryItem(name: "scope", value: scope),
             URLQueryItem(name: "code_challenge", value: Data(SHA256.hash(data: Data(verifier.utf8))).base64URL),
             URLQueryItem(name: "code_challenge_method", value: "S256"),
             URLQueryItem(name: "state", value: state),
@@ -173,11 +175,14 @@ actor GoogleSession {
     }
 
     private let http: URLSession
+    private let credentialFile: URL
     private var credential: Credential?
     private var access: (token: String, expires: Date)?
     private var renewal: Task<String, Error>?
 
-    init(configuration: URLSessionConfiguration = .ephemeral) {
+    /// - Parameter file: Where the sign-in is kept. Another name makes it another account's.
+    init(file: String = "google-sign-in.json", configuration: URLSessionConfiguration = .ephemeral) {
+        credentialFile = URL.applicationSupportDirectory.appendingPathComponent(bundleIdentifier, isDirectory: true).appendingPathComponent(file)
         configuration.timeoutIntervalForRequest = 15
         http = URLSession(configuration: configuration)
     }
@@ -193,10 +198,10 @@ actor GoogleSession {
             "redirect_uri": request.client.redirectURI,
         ])
         // People can untick permissions on Google's page.
-        guard response.scope?.split(separator: " ").contains(Substring(GoogleSignInRequest.scope)) == true else { throw GoogleError.denied }
+        guard response.scope?.split(separator: " ").contains(Substring(request.scope)) == true else { throw GoogleError.denied }
         guard let refreshToken = response.refresh_token else { throw GoogleError.failed("no lasting sign-in was returned") }
         let credential = Credential(clientID: request.client.id, refreshToken: refreshToken)
-        try Self.saveCredential(credential)
+        try saveCredential(credential)
         self.credential = credential
         remember(response)
     }
@@ -207,7 +212,7 @@ actor GoogleSession {
         access = nil
         renewal?.cancel()
         renewal = nil
-        try? FileManager.default.removeItem(at: Self.credentialFile)
+        try? FileManager.default.removeItem(at: credentialFile)
         // Also withdraw access on Google's side; signing out here must work even when that can't be reached.
         if let token { _ = try? await post("https://oauth2.googleapis.com/revoke", ["token": token]) }
     }
@@ -302,16 +307,12 @@ actor GoogleSession {
 
     // MARK: - Keeping the sign-in
 
-    private static var credentialFile: URL {
-        URL.applicationSupportDirectory.appendingPathComponent(bundleIdentifier, isDirectory: true).appendingPathComponent("google-sign-in.json")
-    }
-
     private func loadCredential() throws -> Credential {
         if let credential { return credential }
-        guard FileManager.default.fileExists(atPath: Self.credentialFile.path) else { throw GoogleError.signInExpired }
+        guard FileManager.default.fileExists(atPath: credentialFile.path) else { throw GoogleError.signInExpired }
         let data: Data
         do {
-            data = try Data(contentsOf: Self.credentialFile)
+            data = try Data(contentsOf: credentialFile)
         } catch {
             throw GoogleError.storage(error.localizedDescription)
         }
@@ -320,7 +321,7 @@ actor GoogleSession {
         return saved
     }
 
-    private static func saveCredential(_ credential: Credential) throws {
+    private func saveCredential(_ credential: Credential) throws {
         do {
             try FileManager.default.createDirectory(at: credentialFile.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             try JSONEncoder().encode(credential).write(to: credentialFile, options: .atomic)

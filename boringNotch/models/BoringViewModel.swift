@@ -160,10 +160,10 @@ class BoringViewModel: NSObject, ObservableObject {
         return false
     }
 
-    /// Taller for Home's Amphetamine buttons, for lists, and for a whole question from Claude.
+    /// Taller for Home's stay-awake buttons, for lists, and for a whole question from Claude.
     var openSize: CGSize {
         var size = openNotchSize
-        let isList = coordinator.currentView == .calendar || coordinator.currentView == .agents
+        let isList = [.brief, .calendar, .agents].contains(coordinator.currentView)
         let isTall = isList || (coordinator.currentView == .home && HomeAwakeButtons.isShown)
         if isTall { size.height += homeAwakeButtonsHeight }
         if coordinator.currentView == .agents, AgentMonitor.shared.reviewed != nil {

@@ -13,8 +13,6 @@ struct BoringHeader: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var tvm = ShelfStateViewModel.shared
-    @ObservedObject private var dictation = DictationMonitor.shared
-    @Default(.dictationInNotch) private var dictationInNotch
 
     var body: some View {
         HStack(spacing: 0) {
@@ -46,17 +44,8 @@ struct BoringHeader: View {
                             vm.toggleCameraPreview()
                         }
                     }
-                    // What a click on OpenWhispr's circle does, and its menu.
-                    if dictationInNotch && dictation.isReachable {
-                        HeaderButton(symbol: "mic.fill", label: dictation.shortcut.map { "Dictate (\($0))" } ?? "Dictate") {
-                            dictation.begin()
-                        }
-                        .contextMenu {
-                            Button("Start dictation", action: dictation.begin)
-                            Button("Ask assistant", action: dictation.askAssistant)
-                            Button("Start meeting recording", action: dictation.startMeeting)
-                        }
-                    }
+                    LimitsButton()
+                    DictationButton()
                     if Defaults[.settingsIconInNotch] {
                         HeaderButton(symbol: "gear", label: "Settings", turn: 60) {
                             SettingsWindowController.shared.showWindow()
@@ -87,7 +76,7 @@ struct BoringHeader: View {
     }
 }
 
-private struct HeaderButton: View {
+struct HeaderButton: View {
     let symbol: String
     let label: String
     /// How far the symbol turns while the pointer is over it.

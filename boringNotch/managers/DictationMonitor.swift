@@ -2,7 +2,8 @@
 //  DictationMonitor.swift
 //  boringNotch
 //
-//  What OpenWhispr is doing, what it says, and how loud its microphone is.
+//  Dictation as the notch shows it, whoever listens: the words, the messages, and how loud the microphone is.
+//  OpenWhispr is followed right here. For everyone else see DictationSource.swift.
 //
 
 import AVFoundation
@@ -36,7 +37,7 @@ final class DictationMonitor: ObservableObject {
     var isShowing: Bool { phase != .idle || transcript != nil || !messages.isEmpty }
 
     /// What the moving bars follow: OpenWhispr's microphone, or the notch's own when that can't be read.
-    var level: Double? { heard ?? microphone.level }
+    var level: Double? { DictationSource.provider?.level ?? heard ?? microphone.level }
     private var heard: Double?
 
     /// Keeps the finished words up while the pointer is on them, so they can be copied.
@@ -62,7 +63,7 @@ final class DictationMonitor: ObservableObject {
                 MainActor.assumeIsolated { DictationMonitor.shared.update() }
             })
         }
-        Defaults.publisher(.dictationInNotch)
+        Defaults.publisher(keys: .dictationInNotch, .dictationSource)
             .receive(on: RunLoop.main)
             .sink { _ in MainActor.assumeIsolated { DictationMonitor.shared.update() } }
             .store(in: &cancellables)
@@ -80,7 +81,8 @@ final class DictationMonitor: ObservableObject {
     private func update() {
         let running = !NSRunningApplication.runningApplications(withBundleIdentifier: Self.appID).isEmpty
         if running != isRunning { isRunning = running }
-        if running && Defaults[.dictationInNotch] {
+        DictationSource.update()
+        if running && Defaults[.dictationInNotch] && DictationSource.provider == nil {
             guard loop == nil else { return }
             loop = Task { await follow() }
         } else if loop != nil {
@@ -122,7 +124,7 @@ final class DictationMonitor: ObservableObject {
         if let since = unlinkedSince, -since.timeIntervalSinceNow > 20, microphoneAccess == .notDetermined, !isAsking { requestMicrophone() }
     }
 
-    private func show(_ new: Phase, transcript words: String?, messages all: [HelperDictation.Message] = []) {
+    func show(_ new: Phase, transcript words: String?, messages all: [HelperDictation.Message] = []) {
         var words = words
         if phase == .idle && new != .idle { isCollapsed = false }
         if isCollapsed {
@@ -169,6 +171,7 @@ final class DictationMonitor: ObservableObject {
     }
 
     private func act(_ action: String, message: Int = 0, button: Int = 0) {
+        if let provider = DictationSource.provider { return provider.perform(action) }
         Task { await XPCHelperClient.shared.performDictationAction(action, message: message, button: button) }
     }
 

@@ -2,7 +2,7 @@
 //  DictationView.swift
 //  boringNotch
 //
-//  OpenWhispr's floating circle, drawn inside the notch.
+//  Dictation under the closed notch: the words, the moving bars and the messages.
 //  Shapes, colours and timing follow OpenWhispr (MIT licence, https://github.com/OpenWhispr/openwhispr).
 //
 
@@ -23,7 +23,7 @@ struct DictationView: View {
     private var isRecording: Bool { monitor.phase == .recording }
 
     /// Without the link to OpenWhispr, only Accessibility can hide the circle and read the words.
-    private var needsAccess: Bool { !monitor.isLinked && !accessibility.isGranted && monitor.phase != .idle }
+    private var needsAccess: Bool { DictationSource.provider == nil && !monitor.isLinked && !accessibility.isGranted && monitor.phase != .idle }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -89,7 +89,9 @@ struct DictationView: View {
                 if monitor.phase == .processing {
                     ProcessingGlow().transition(.opacity)
                 }
-                OpenWhisprLogo()
+                Group {
+                    if DictationSource.provider == nil { OpenWhisprLogo() } else { DictationMark() }
+                }
                     .frame(width: 22, height: 22)
                     .modifier(Pulse(isOn: monitor.phase == .preparing))
             }
@@ -416,17 +418,16 @@ struct LoudnessScale {
 
 // MARK: - Settings
 
-struct DictationSettings: View {
+/// Settings > Dictation, while OpenWhispr is the one that listens.
+struct OpenWhisprSections: View {
     @ObservedObject private var monitor = DictationMonitor.shared
     @Default(.dictationInNotch) private var isOn
     @Default(.hideDictationCircle) private var hidesCircle
 
     var body: some View {
-        Form {
+        Group {
             Section {
-                Defaults.Toggle(key: .dictationInNotch) { Text("Show OpenWhispr in the notch") }
                 Defaults.Toggle(key: .hideDictationCircle) { Text("Hide OpenWhispr's own circle") }
-                    .disabled(!isOn)
             } footer: {
                 Text("While you dictate, the notch grows and shows everything OpenWhispr's circle shows: your words, the moving bars and its messages. The microphone button in the notch starts a dictation. Right-click it for OpenWhispr's assistant and meeting recording.")
                     .font(.caption)
@@ -450,9 +451,6 @@ struct DictationSettings: View {
                 }
             }
         }
-        .accentColor(.effectiveAccent)
-        .navigationTitle("Dictation")
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in monitor.checkMicrophone() }
     }
 
     @ViewBuilder private var fallback: some View {

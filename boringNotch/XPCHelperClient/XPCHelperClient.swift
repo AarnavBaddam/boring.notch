@@ -266,6 +266,33 @@ final class XPCHelperClient {
         guard let helper else { return done() }
         helper.showDictationCircle(with: done)
     }
+
+    // MARK: - Typing and the lid
+
+    /// False when Accessibility isn't allowed.
+    nonisolated func insertText(_ text: String) async -> Bool {
+        let service = await MainActor.run { ensureRemoteService() }
+        let result: Bool? = try? await service.withContinuation { service, continuation in
+            service.insertText(text) { continuation.resume(returning: $0) }
+        }
+        return result ?? false
+    }
+
+    nonisolated func pressKeys(_ key: Int, modifiers: UInt64) async -> Bool {
+        let service = await MainActor.run { ensureRemoteService() }
+        let result: Bool? = try? await service.withContinuation { service, continuation in
+            service.pressKeys(key, modifiers: modifiers) { continuation.resume(returning: $0) }
+        }
+        return result ?? false
+    }
+
+    nonisolated func setLidSleepAllowed(_ isAllowed: Bool) async -> Bool {
+        let service = await MainActor.run { ensureRemoteService() }
+        let result: Bool? = try? await service.withContinuation { service, continuation in
+            service.setLidSleepAllowed(isAllowed) { continuation.resume(returning: $0) }
+        }
+        return result ?? false
+    }
     
     // MARK: - Claude Code
     
@@ -304,6 +331,11 @@ final class XPCHelperClient {
     /// What went wrong, or nil.
     nonisolated func openClaudeSession(_ id: String) async -> String? {
         await text { $0.openClaudeSession(id, with: $1) }
+    }
+
+    /// Of those that answered.
+    nonisolated func agentLimits() async -> [HelperLimits] {
+        await decoded([HelperLimits].self) { $0.agentLimits(with: $1) } ?? []
     }
     
     private nonisolated func text(

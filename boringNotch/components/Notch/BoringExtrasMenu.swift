@@ -43,7 +43,7 @@ struct BoringExtrasMenu : View {
     var github: some View {
         BoringLargeButtons(
             action: {
-                NSWorkspace.shared.open(productPage)
+                NSWorkspace.shared.open(NewVersion.source ?? productPage)
             },
             icon: Image(.github),
             title: "Checkout"

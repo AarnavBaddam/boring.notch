@@ -19,6 +19,8 @@ struct ContentView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject private var dictation = DictationMonitor.shared
     @ObservedObject private var agents = AgentMonitor.shared
+    @ObservedObject private var news = NotchNews.shared
+    @Default(.showWorkingAgents) private var showWorkingAgents
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
@@ -55,6 +57,16 @@ struct ContentView: View {
 
     private var showsQuestion: Bool { showsAlert && isQuestionOpen && agents.current != nil }
 
+    /// The closed notch is there, and nothing else is going on in it.
+    private var isFree: Bool {
+        vm.notchState == .closed && !vm.hideOnClosed && !coordinator.firstLaunch && !dictation.isShowing && !showsAlert
+    }
+
+    /// Music has the same place and comes first.
+    private var showsWorkingSign: Bool { isFree && showWorkingAgents && !coordinator.expandingView.show && !agents.working.isEmpty }
+
+    private var showsNews: Bool { isFree && !coordinator.sneakPeek.show && news.current != nil }
+
     private var topCornerRadius: CGFloat {
        ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
                 ? cornerRadiusInsets.opened.top
@@ -83,6 +95,8 @@ struct ContentView: View {
             && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle)
             && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed
         {
+            chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
+        } else if showsWorkingSign {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
@@ -341,6 +355,9 @@ struct ContentView: View {
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)
+                      } else if showsWorkingSign {
+                          WorkingActivity()
+                              .transition(.blurReplace)
                       } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
                           BoringFaceAnimation()
                        } else if vm.notchState == .open {
@@ -406,6 +423,11 @@ struct ContentView: View {
                     .padding(.top, vm.effectiveClosedNotchHeight == 0 ? 6 : 0)
                     .transition(NotchReveal.transition)
             }
+            if showsNews {
+                NotchNewsLine()
+                    .padding(.top, vm.effectiveClosedNotchHeight == 0 ? 6 : 0)
+                    .transition(NotchReveal.transition)
+            }
             if vm.notchState == .open {
                 ZStack {
                     currentPage
@@ -426,6 +448,8 @@ struct ContentView: View {
         switch coordinator.currentView {
         case .home:
             NotchHomeView(albumArtNamespace: albumArtNamespace)
+        case .brief:
+            BriefTabView()
         case .calendar:
             CalendarTabView()
         case .agents:
@@ -581,6 +605,7 @@ struct ContentView: View {
     }
 
     private func doOpen() {
+        if let page = news.take() { coordinator.currentView = page }
         withAnimation(animationSpring) {
             vm.open()
         }

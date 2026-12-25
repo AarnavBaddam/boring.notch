@@ -51,9 +51,12 @@ struct SettingsView: View {
                 NavigationLink(value: "Dictation") {
                     Label("Dictation", systemImage: "waveform")
                 }
-                NavigationLink(value: "Claude Code") {
+                NavigationLink(value: "Brief") {
+                    Label("Brief", systemImage: "newspaper")
+                }
+                NavigationLink(value: "Agents") {
                     Label {
-                        Text("Claude Code")
+                        Text("Agents")
                     } icon: {
                         AgentStar()
                     }
@@ -67,8 +70,8 @@ struct SettingsView: View {
                 NavigationLink(value: "Display") {
                     Label("Display", systemImage: "display")
                 }
-                NavigationLink(value: "Amphetamine") {
-                    Label("Amphetamine", systemImage: "pill")
+                NavigationLink(value: "Stay Awake") {
+                    Label("Stay Awake", systemImage: "cup.and.saucer")
                 }
                 NavigationLink(value: "Battery") {
                     Label("Battery", systemImage: "battery.100.bolt")
@@ -111,7 +114,9 @@ struct SettingsView: View {
                     WindowsSettings()
                 case "Dictation":
                     DictationSettings()
-                case "Claude Code":
+                case "Brief":
+                    BriefSettings()
+                case "Agents":
                     AgentSettings()
                 case "Calendar":
                     CalendarSettings()
@@ -119,7 +124,7 @@ struct SettingsView: View {
                     HUD()
                 case "Display":
                     DisplaySettings()
-                case "Amphetamine":
+                case "Stay Awake":
                     AwakeSettings()
                 case "Battery":
                     Charge()
@@ -749,7 +754,7 @@ struct About: View {
                     }
                     Spacer(minLength: 0)
                     Button {
-                        NSWorkspace.shared.open(productPage)
+                        NSWorkspace.shared.open(NewVersion.source ?? productPage)
                     } label: {
                         VStack(spacing: 5) {
                             Image("Github")

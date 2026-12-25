@@ -144,7 +144,6 @@
 		B1D6FD432C6603730015F173 /* SoftwareUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */; };
 		B1F0A0022E60000100000001 /* BrightnessManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F0A0012E60000100000001 /* BrightnessManager.swift */; };
 		D15B00012F00000200000002 /* DisplayBrightnessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000200000001 /* DisplayBrightnessView.swift */; };
-		D15B00012F00000700000002 /* AwakeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000700000001 /* AwakeView.swift */; };
 		D15B00012F00000800000002 /* WindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000800000001 /* WindowManager.swift */; };
 		D15B00012F00001100000002 /* DictationMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001100000001 /* DictationMonitor.swift */; };
 		D15B00012F00000900000002 /* AccessibilityStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000900000001 /* AccessibilityStatus.swift */; };
@@ -163,8 +162,33 @@
 		D15B00012F00001800000002 /* AgentSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001800000001 /* AgentSettings.swift */; };
 		D15B00012F00001900000002 /* ClaudeLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00001900000001 /* ClaudeLogo.swift */; };
 		D15B00012F00002000000002 /* SwipeAway.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002000000001 /* SwipeAway.swift */; };
+		D15B00012F00002100000002 /* AgentKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002100000001 /* AgentKind.swift */; };
+		D15B00012F00002200000002 /* LimitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002200000001 /* LimitsView.swift */; };
+		D15B00012F00002300000002 /* StayAwakeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002300000001 /* StayAwakeView.swift */; };
+		D15B00012F00002400000002 /* BriefSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002400000001 /* BriefSettings.swift */; };
+		D15B00012F00002500000002 /* BriefTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002500000001 /* BriefTabView.swift */; };
+		D15B00012F00002600000002 /* DictationParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002600000001 /* DictationParts.swift */; };
+		D15B00012F00002700000002 /* DictationSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002700000001 /* DictationSettings.swift */; };
+		D15B00012F00002800000002 /* BriefMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002800000001 /* BriefMonitor.swift */; };
+		D15B00012F00002900000002 /* BriefWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002900000001 /* BriefWriter.swift */; };
+		D15B00012F00002A00000002 /* FeedReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002A00000001 /* FeedReader.swift */; };
+		D15B00012F00002B00000002 /* MailReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002B00000001 /* MailReader.swift */; };
+		D15B00012F00002C00000002 /* NewsFeeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002C00000001 /* NewsFeeds.swift */; };
+		D15B00012F00002D00000002 /* NewsSorter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002D00000001 /* NewsSorter.swift */; };
+		D15B00012F00002E00000002 /* DictationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002E00000001 /* DictationEngine.swift */; };
+		D15B00012F00002F00000002 /* DictationKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00002F00000001 /* DictationKey.swift */; };
+		D15B00012F00003000000002 /* DictationMicrophone.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003000000001 /* DictationMicrophone.swift */; };
+		D15B00012F00003100000002 /* DictationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003100000001 /* DictationServer.swift */; };
+		D15B00012F00003200000002 /* DictationSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003200000001 /* DictationSource.swift */; };
+		D15B00012F00003300000002 /* DictationText.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003300000001 /* DictationText.swift */; };
+		D15B00012F00003400000002 /* OtherDictationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003400000001 /* OtherDictationApp.swift */; };
+		D15B00012F00003500000002 /* SpeechListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003500000001 /* SpeechListener.swift */; };
+		D15B00012F00003600000002 /* LimitsMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003600000001 /* LimitsMonitor.swift */; };
+		D15B00012F00003700000002 /* LocalModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003700000001 /* LocalModel.swift */; };
+		D15B00012F00003800000002 /* NotchNews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003800000001 /* NotchNews.swift */; };
+		D15B00012F00003A00000002 /* NewVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003A00000001 /* NewVersion.swift */; };
+		D15B00012F00003900000002 /* StayAwake.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00003900000001 /* StayAwake.swift */; };
 		D15B00012F00000100000002 /* ExternalDisplayManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000100000001 /* ExternalDisplayManager.swift */; };
-		D15B00012F00000600000002 /* AmphetamineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15B00012F00000600000001 /* AmphetamineManager.swift */; };
 		B1F747F92EC7E94000F841DB /* LottieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F747F82EC7E94000F841DB /* LottieView.swift */; };
 		B1FEB4992C7686630066EBBC /* PanGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FEB4982C7686630066EBBC /* PanGesture.swift */; };
 		F38DE6482D8243E7008B5C6D /* BatteryActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */; };
@@ -335,7 +359,6 @@
 		B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoftwareUpdater.swift; sourceTree = "<group>"; };
 		B1F0A0012E60000100000001 /* BrightnessManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessManager.swift; sourceTree = "<group>"; };
 		D15B00012F00000200000001 /* DisplayBrightnessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DisplayBrightnessView.swift; path = components/Display/DisplayBrightnessView.swift; sourceTree = "<group>"; };
-		D15B00012F00000700000001 /* AwakeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AwakeView.swift; path = components/Display/AwakeView.swift; sourceTree = "<group>"; };
 		D15B00012F00000800000001 /* WindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowManager.swift; path = managers/WindowManager.swift; sourceTree = "<group>"; };
 		D15B00012F00001100000001 /* DictationMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationMonitor.swift; path = managers/DictationMonitor.swift; sourceTree = "<group>"; };
 		D15B00012F00000900000001 /* AccessibilityStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AccessibilityStatus.swift; path = managers/AccessibilityStatus.swift; sourceTree = "<group>"; };
@@ -354,8 +377,33 @@
 		D15B00012F00001800000001 /* AgentSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentSettings.swift; path = components/Agents/AgentSettings.swift; sourceTree = "<group>"; };
 		D15B00012F00001900000001 /* ClaudeLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ClaudeLogo.swift; path = components/Agents/ClaudeLogo.swift; sourceTree = "<group>"; };
 		D15B00012F00002000000001 /* SwipeAway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SwipeAway.swift; path = extensions/SwipeAway.swift; sourceTree = "<group>"; };
+		D15B00012F00002100000001 /* AgentKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentKind.swift; path = components/Agents/AgentKind.swift; sourceTree = "<group>"; };
+		D15B00012F00002200000001 /* LimitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LimitsView.swift; path = components/Agents/LimitsView.swift; sourceTree = "<group>"; };
+		D15B00012F00002300000001 /* StayAwakeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StayAwakeView.swift; path = components/Awake/StayAwakeView.swift; sourceTree = "<group>"; };
+		D15B00012F00002400000001 /* BriefSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BriefSettings.swift; path = components/Brief/BriefSettings.swift; sourceTree = "<group>"; };
+		D15B00012F00002500000001 /* BriefTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BriefTabView.swift; path = components/Brief/BriefTabView.swift; sourceTree = "<group>"; };
+		D15B00012F00002600000001 /* DictationParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationParts.swift; path = components/Dictation/DictationParts.swift; sourceTree = "<group>"; };
+		D15B00012F00002700000001 /* DictationSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationSettings.swift; path = components/Dictation/DictationSettings.swift; sourceTree = "<group>"; };
+		D15B00012F00002800000001 /* BriefMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BriefMonitor.swift; path = managers/Brief/BriefMonitor.swift; sourceTree = "<group>"; };
+		D15B00012F00002900000001 /* BriefWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BriefWriter.swift; path = managers/Brief/BriefWriter.swift; sourceTree = "<group>"; };
+		D15B00012F00002A00000001 /* FeedReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FeedReader.swift; path = managers/Brief/FeedReader.swift; sourceTree = "<group>"; };
+		D15B00012F00002B00000001 /* MailReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MailReader.swift; path = managers/Brief/MailReader.swift; sourceTree = "<group>"; };
+		D15B00012F00002C00000001 /* NewsFeeds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewsFeeds.swift; path = managers/Brief/NewsFeeds.swift; sourceTree = "<group>"; };
+		D15B00012F00002D00000001 /* NewsSorter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewsSorter.swift; path = managers/Brief/NewsSorter.swift; sourceTree = "<group>"; };
+		D15B00012F00002E00000001 /* DictationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationEngine.swift; path = managers/Dictation/DictationEngine.swift; sourceTree = "<group>"; };
+		D15B00012F00002F00000001 /* DictationKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationKey.swift; path = managers/Dictation/DictationKey.swift; sourceTree = "<group>"; };
+		D15B00012F00003000000001 /* DictationMicrophone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationMicrophone.swift; path = managers/Dictation/DictationMicrophone.swift; sourceTree = "<group>"; };
+		D15B00012F00003100000001 /* DictationServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationServer.swift; path = managers/Dictation/DictationServer.swift; sourceTree = "<group>"; };
+		D15B00012F00003200000001 /* DictationSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationSource.swift; path = managers/Dictation/DictationSource.swift; sourceTree = "<group>"; };
+		D15B00012F00003300000001 /* DictationText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DictationText.swift; path = managers/Dictation/DictationText.swift; sourceTree = "<group>"; };
+		D15B00012F00003400000001 /* OtherDictationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OtherDictationApp.swift; path = managers/Dictation/OtherDictationApp.swift; sourceTree = "<group>"; };
+		D15B00012F00003500000001 /* SpeechListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SpeechListener.swift; path = managers/Dictation/SpeechListener.swift; sourceTree = "<group>"; };
+		D15B00012F00003600000001 /* LimitsMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LimitsMonitor.swift; path = managers/LimitsMonitor.swift; sourceTree = "<group>"; };
+		D15B00012F00003700000001 /* LocalModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalModel.swift; path = managers/LocalModel.swift; sourceTree = "<group>"; };
+		D15B00012F00003800000001 /* NotchNews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchNews.swift; path = managers/NotchNews.swift; sourceTree = "<group>"; };
+		D15B00012F00003A00000001 /* NewVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewVersion.swift; path = managers/NewVersion.swift; sourceTree = "<group>"; };
+		D15B00012F00003900000001 /* StayAwake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StayAwake.swift; path = managers/StayAwake.swift; sourceTree = "<group>"; };
 		D15B00012F00000100000001 /* ExternalDisplayManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDisplayManager.swift; sourceTree = "<group>"; };
-		D15B00012F00000600000001 /* AmphetamineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmphetamineManager.swift; sourceTree = "<group>"; };
 		B1F747F82EC7E94000F841DB /* LottieView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LottieView.swift; sourceTree = "<group>"; };
 		B1FEB4982C7686630066EBBC /* PanGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanGesture.swift; sourceTree = "<group>"; };
 		F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryActivityManager.swift; sourceTree = "<group>"; };
@@ -570,7 +618,6 @@
 				D15B00012F00000400000001 /* GoogleCalendarManager.swift */,
 				B1F0A0012E60000100000001 /* BrightnessManager.swift */,
 				D15B00012F00000100000001 /* ExternalDisplayManager.swift */,
-				D15B00012F00000600000001 /* AmphetamineManager.swift */,
 				59D8C23B2E589FAA00147B33 /* VolumeManager.swift */,
 			);
 			path = managers;
@@ -632,7 +679,6 @@
 				14CEF4152C5CAED300855D72 /* boringNotchApp.swift */,
 				14CEF4172C5CAED300855D72 /* ContentView.swift */,
 				D15B00012F00000200000001 /* DisplayBrightnessView.swift */,
-				D15B00012F00000700000001 /* AwakeView.swift */,
 				D15B00012F00000800000001 /* WindowManager.swift */,
 				D15B00012F00001100000001 /* DictationMonitor.swift */,
 				D15B00012F00000900000001 /* AccessibilityStatus.swift */,
@@ -651,6 +697,32 @@
 				D15B00012F00001800000001 /* AgentSettings.swift */,
 				D15B00012F00001900000001 /* ClaudeLogo.swift */,
 				D15B00012F00002000000001 /* SwipeAway.swift */,
+				D15B00012F00002100000001 /* AgentKind.swift */,
+				D15B00012F00002200000001 /* LimitsView.swift */,
+				D15B00012F00002300000001 /* StayAwakeView.swift */,
+				D15B00012F00002400000001 /* BriefSettings.swift */,
+				D15B00012F00002500000001 /* BriefTabView.swift */,
+				D15B00012F00002600000001 /* DictationParts.swift */,
+				D15B00012F00002700000001 /* DictationSettings.swift */,
+				D15B00012F00002800000001 /* BriefMonitor.swift */,
+				D15B00012F00002900000001 /* BriefWriter.swift */,
+				D15B00012F00002A00000001 /* FeedReader.swift */,
+				D15B00012F00002B00000001 /* MailReader.swift */,
+				D15B00012F00002C00000001 /* NewsFeeds.swift */,
+				D15B00012F00002D00000001 /* NewsSorter.swift */,
+				D15B00012F00002E00000001 /* DictationEngine.swift */,
+				D15B00012F00002F00000001 /* DictationKey.swift */,
+				D15B00012F00003000000001 /* DictationMicrophone.swift */,
+				D15B00012F00003100000001 /* DictationServer.swift */,
+				D15B00012F00003200000001 /* DictationSource.swift */,
+				D15B00012F00003300000001 /* DictationText.swift */,
+				D15B00012F00003400000001 /* OtherDictationApp.swift */,
+				D15B00012F00003500000001 /* SpeechListener.swift */,
+				D15B00012F00003600000001 /* LimitsMonitor.swift */,
+				D15B00012F00003700000001 /* LocalModel.swift */,
+				D15B00012F00003800000001 /* NotchNews.swift */,
+				D15B00012F00003A00000001 /* NewVersion.swift */,
+				D15B00012F00003900000001 /* StayAwake.swift */,
 				B17266E02C6532560031BA0D /* Localizable.xcstrings */,
 				14CEF4192C5CAED400855D72 /* Assets.xcassets */,
 				14A7E5962C65FD31008C1BE9 /* boring.m4a */,
@@ -1107,7 +1179,6 @@
 				11CFC6632E09918400748C80 /* MusicControllerSelectionView.swift in Sources */,
 				B1F0A0022E60000100000001 /* BrightnessManager.swift in Sources */,
 				D15B00012F00000200000002 /* DisplayBrightnessView.swift in Sources */,
-				D15B00012F00000700000002 /* AwakeView.swift in Sources */,
 				D15B00012F00000800000002 /* WindowManager.swift in Sources */,
 				D15B00012F00001100000002 /* DictationMonitor.swift in Sources */,
 				D15B00012F00000900000002 /* AccessibilityStatus.swift in Sources */,
@@ -1126,8 +1197,33 @@
 				D15B00012F00001800000002 /* AgentSettings.swift in Sources */,
 				D15B00012F00001900000002 /* ClaudeLogo.swift in Sources */,
 				D15B00012F00002000000002 /* SwipeAway.swift in Sources */,
+				D15B00012F00002100000002 /* AgentKind.swift in Sources */,
+				D15B00012F00002200000002 /* LimitsView.swift in Sources */,
+				D15B00012F00002300000002 /* StayAwakeView.swift in Sources */,
+				D15B00012F00002400000002 /* BriefSettings.swift in Sources */,
+				D15B00012F00002500000002 /* BriefTabView.swift in Sources */,
+				D15B00012F00002600000002 /* DictationParts.swift in Sources */,
+				D15B00012F00002700000002 /* DictationSettings.swift in Sources */,
+				D15B00012F00002800000002 /* BriefMonitor.swift in Sources */,
+				D15B00012F00002900000002 /* BriefWriter.swift in Sources */,
+				D15B00012F00002A00000002 /* FeedReader.swift in Sources */,
+				D15B00012F00002B00000002 /* MailReader.swift in Sources */,
+				D15B00012F00002C00000002 /* NewsFeeds.swift in Sources */,
+				D15B00012F00002D00000002 /* NewsSorter.swift in Sources */,
+				D15B00012F00002E00000002 /* DictationEngine.swift in Sources */,
+				D15B00012F00002F00000002 /* DictationKey.swift in Sources */,
+				D15B00012F00003000000002 /* DictationMicrophone.swift in Sources */,
+				D15B00012F00003100000002 /* DictationServer.swift in Sources */,
+				D15B00012F00003200000002 /* DictationSource.swift in Sources */,
+				D15B00012F00003300000002 /* DictationText.swift in Sources */,
+				D15B00012F00003400000002 /* OtherDictationApp.swift in Sources */,
+				D15B00012F00003500000002 /* SpeechListener.swift in Sources */,
+				D15B00012F00003600000002 /* LimitsMonitor.swift in Sources */,
+				D15B00012F00003700000002 /* LocalModel.swift in Sources */,
+				D15B00012F00003800000002 /* NotchNews.swift in Sources */,
+				D15B00012F00003A00000002 /* NewVersion.swift in Sources */,
+				D15B00012F00003900000002 /* StayAwake.swift in Sources */,
 				D15B00012F00000100000002 /* ExternalDisplayManager.swift in Sources */,
-				D15B00012F00000600000002 /* AmphetamineManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1346,10 +1442,10 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This lets the notch control Spotify, Music and Amphetamine.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This lets the notch control Spotify and Music, and read your unread mail for the brief if you turn that on.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This app uses the calendar to display your calendar events";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to display a live camera view";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The notch shows how loud you are while you dictate. Nothing is recorded.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The notch listens while you dictate and turns what you say into text. No recording is kept.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSRemindersUsageDescription = "This app uses Reminders to display your scheduled reminder in the calendar";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1400,10 +1496,10 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSBackgroundOnly = NO;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This lets the notch control Spotify, Music and Amphetamine.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "This lets the notch control Spotify and Music, and read your unread mail for the brief if you turn that on.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This app uses the calendar to display your calendar events";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to display a live camera view";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The notch shows how loud you are while you dictate. Nothing is recorded.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The notch listens while you dictate and turns what you say into text. No recording is kept.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSRemindersUsageDescription = "This app uses Reminders to display your scheduled reminder in the calendar";
 				LD_RUNPATH_SEARCH_PATHS = (

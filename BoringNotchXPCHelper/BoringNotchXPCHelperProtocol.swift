@@ -34,6 +34,12 @@ import Foundation
     /// For a message: "press" (one of its buttons), "dismiss", "hover" (keeps it open) or "leave".
     func performDictationAction(_ action: String, message: Int, button: Int)
     func showDictationCircle(with reply: @escaping () -> Void)
+    /// Puts text where the cursor is in the app in front, through the clipboard, which gets its old contents back. Replies whether that was possible.
+    func insertText(_ text: String, with reply: @escaping (Bool) -> Void)
+    /// Presses a shortcut, as if on the keyboard. Replies whether Accessibility allows that.
+    func pressKeys(_ key: Int, modifiers: UInt64, with reply: @escaping (Bool) -> Void)
+    /// Whether closing the lid puts the Mac to sleep. Allowed again as soon as the notch quits. Replies whether macOS took it.
+    func setLidSleepAllowed(_ isAllowed: Bool, with reply: @escaping (Bool) -> Void)
     // Playlists saved on this Mac by the Spotify app (read by the helper). The reply is JSON.
     func spotifyPlaylists(with reply: @escaping (Data?) -> Void)
     // Claude Code: what it asks, and the answers (through a hook in Claude's settings). Replies are JSON.
@@ -50,6 +56,8 @@ import Foundation
     func claudeSessions(withActivity: Bool, with reply: @escaping (Data?) -> Void)
     /// Brings the session to the front. Replies with what went wrong, or nil.
     func openClaudeSession(_ id: String, with reply: @escaping (String?) -> Void)
+    /// How much of Claude's and Codex's limits is used up, as a JSON list. Takes a few seconds.
+    func agentLimits(with reply: @escaping (Data?) -> Void)
 }
 
 /// What OpenWhispr's floating circle shows.
@@ -77,7 +85,30 @@ struct HelperDictation: Codable, Equatable {
     var isLinked = false
 }
 
-/// Something Claude Code waits for.
+/// Whose session, question or limits it is.
+enum HelperAgent: String, Codable {
+    case claude, codex
+}
+
+/// How much of a plan's limits is used up.
+struct HelperLimits: Codable, Equatable, Identifiable {
+    struct Window: Codable, Equatable {
+        /// 300 for five hours, 10080 for a week. Nil when the agent doesn't say.
+        let minutes: Int?
+        /// What it's limited to, such as one model. Nil for everything.
+        let scope: String?
+        /// Of what the plan allows, from 0 to 100.
+        let percent: Double
+        let reset: Date?
+    }
+
+    var id: HelperAgent { agent }
+    let agent: HelperAgent
+    let date: Date
+    let windows: [Window]
+}
+
+/// Something Claude Code or Codex waits for.
 struct HelperClaudeRequest: Codable, Equatable, Identifiable {
     struct Option: Codable, Equatable {
         let label: String
@@ -116,6 +147,7 @@ struct HelperClaudeRequest: Codable, Equatable, Identifiable {
     let plan: String?
     /// What "always allow" could mean here, in words. An answer names one by its place in this list.
     let suggestions: [String]
+    var agent = HelperAgent.claude
 }
 
 struct HelperClaudeRequests: Codable {
@@ -130,6 +162,8 @@ struct HelperClaudeAnswer: Codable {
     var answers: [String: String]?
     /// For a refusal: what Claude should do instead.
     var message: String?
+    /// No answer from here: the agent asks in its own window.
+    var isLeftToAgent = false
 }
 
 struct HelperClaudeFolder: Codable, Equatable, Identifiable {
@@ -137,9 +171,10 @@ struct HelperClaudeFolder: Codable, Equatable, Identifiable {
     let path: String
     let isLocalModel: Bool
     let isConnected: Bool
+    var agent = HelperAgent.claude
 }
 
-/// A Claude Code session that is open on this Mac.
+/// A Claude Code or Codex session that is open on this Mac.
 struct HelperClaudeSession: Codable, Equatable, Identifiable {
     enum Place: String, Codable {
         case terminal, app, background, script
@@ -167,6 +202,7 @@ struct HelperClaudeSession: Codable, Equatable, Identifiable {
     /// What it's doing, or what it said last. Empty when unknown.
     let activity: String
     let helpers: [Helper]
+    var agent = HelperAgent.claude
 }
 
 /// A window as the helper reports it. Coordinates start at the top left of the main display.

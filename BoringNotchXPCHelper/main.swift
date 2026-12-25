@@ -16,6 +16,7 @@ class ServiceDelegate: NSObject, NSXPCListenerDelegate {
         connections -= 1
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
             guard self.connections == 0 else { return }
+            LidSleep.shared.restore()
             OpenWhisprCircle.shared.setHidden(false) { exit(0) }
         }
     }

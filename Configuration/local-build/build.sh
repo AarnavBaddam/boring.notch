@@ -102,9 +102,11 @@ plutil -replace CFBundleDisplayName -string "$NAME" "$PLIST"
 plutil -replace CFBundleName -string "$NAME" "$PLIST"
 # An official update would replace this copy and drop its changes.
 plutil -remove SUFeedURL "$PLIST"
-plutil -replace NSAppleEventsUsageDescription -string "This lets the notch control Spotify, Music and Amphetamine, and show you the right Terminal tab." "$PLIST"
-plutil -replace NSMicrophoneUsageDescription -string "The notch shows how loud you are while you dictate. Nothing is recorded." "$PLIST"
+plutil -replace NSAppleEventsUsageDescription -string "This lets the notch control Spotify and Music, show you the right Terminal tab, and read your unread mail for the brief if you turn that on." "$PLIST"
+plutil -replace NSMicrophoneUsageDescription -string "The notch listens while you dictate and turns what you say into text. No recording is kept." "$PLIST"
 plutil -replace SUEnableAutomaticChecks -bool NO "$PLIST"
+# The helper reads the usage limits with Claude Code's own sign-in, which only the user's login session can see.
+plutil -replace XPCService.JoinExistingSession -bool YES "$XPC/Contents/Info.plist"
 
 ENTITLEMENTS="$WORK/app.entitlements"
 sed "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$BUNDLE_ID/" "$REPO/boringNotch/boringNotch.entitlements" > "$ENTITLEMENTS"
